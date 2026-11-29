@@ -114,6 +114,149 @@ nested LOSO.
 
 ---
 
+### F-2: advanced versions of course algorithms (v0.2), rewritten from a flawed draft
+**Author:** Florian · **Date:** 2026-11-29 · **Module:** M5 advanced models (step 3, item 2) + nested LOSO
+
+**Prompt 1, constrained rewrite of `models_svd_pipelines.py` (AI_AUDIT #17–#19):** a shared preamble,
+then the task.
+*Preamble: "Read every cited file before writing. Modify ONLY the cited files. Do not invent any
+result: if you cannot run something, say so. Show the diff, then run the requested checks and paste
+their output. Errors the AI already made in this project, not to be repeated: labels set to 0 by
+fillna, random split on raw data, synthetic fallback data, F1 computed on Nazario / Nigerian_Fraud
+(100 % phishing), hyper-parameters chosen with the held-out source in LOSO."*
+*Task: "Rewrite models_svd_pipelines.py as scripts/11_advanced_models.py, modelled on 04_baseline.py.
+Data: phish.data.load_split() (frozen split), column text_mask, the 6 sources; no CSV reading, no
+train_test_split, no subsampling by default. Features: TfidfVectorizer(min_df=3, max_df=0.95,
+sublinear_tf=True, max_features=50_000, float32), then TruncatedSVD(k), k ∈ {100, 300}, INDEPENDENT of
+max_features. Models: (1) Nystroem RBF (1,000 components) + LinearSVC instead of exact SVC;
+(2) RandomForest(n_jobs=1); (3) HistGradientBoosting(early_stopping=True). Hyper-parameters chosen with
+phish.split.cv_folds on train only (small grid at the top of the file). Evaluation: frozen test set +
+phish.split.loso_folds with full_report (recall only for Nazario / Nigerian_Fraud). Labels: assert
+∈ {0,1}, never fillna. Checks: X.shape after TF-IDF and after SVD; test size = 14,278; the 6 sources in
+LOSO; time and peak memory (/usr/bin/time -l) per model. Then delete models_svd_pipelines.py."*
+
+**Prompt 2, checking the AI's claim that these algorithms were "seen in class":** *"How do you know
+which ones are in my course and which are not?"* [« comment tu sais ceux qui sont dans mon cours et
+ceux qui le sont pas ? »], then *"Everything from the course is in the Machine Learning folder on this
+computer; find it and check."*
+
+**Prompt 3:** *"Sessions 4 to 8 did take place; add gamma."* [« les séances 4 à 8 ont eu lieu, ajoute
+gamma »]
+
+**AI output:** `scripts/11_advanced_models.py`: one model per run; the (k, hyper-parameter) pair is
+chosen by grouped 5-fold CV on the training split with the one-standard-error rule (simplest first),
+evaluated once on the test set, then LOSO where the selection is **re-run inside each fold without the
+held-out source** (3 inner folds), which addresses the limitation of v0.1 (AI_AUDIT #10). After
+prompt 2 the AI admitted it had assumed the course content without checking; it then read the syllabus
+(`Lesson1-ML_Course_Introduction.pdf` p. 3), the lesson 2 and 3 summaries and Labs 2–4. After prompt 3:
+γ added to the SVM grid as `gamma_scale / k` (0.1, 1, 10; 1 = previous default), and the C grid moved
+from {0.1, 1, 10} to {1, 10, 100} because the inner CV had picked C = 10, the grid edge, in every fold.
+
+**What we verified:**
+* course coverage: RBF-kernel SVM and γ are in lesson 2 (§6); random forest and gradient boosting in
+  session 6, whose practical is "compare a single decision tree with Random Forest and boosting" (v0.1
+  already has the single tree); TruncatedSVD is the sparse-matrix counterpart of the PCA of session 7.
+  Not in the course: the Nystroem approximation, justified by the O(n²) cost of exact SVC on 57k mails;
+* the generated code before running: one placeholder line that would have scored raw text with a model
+  fitted on SVD features was removed;
+* the asserts pass: labels ∈ {0,1}, test = 14,278, all 6 sources, held-out source absent from each LOSO
+  training set; printed shapes (HGB log): TF-IDF (57,108 × 50,000) → SVD (57,108 × k) on the full
+  training split, 44–47k rows × 50,000 in the CV folds; the SVD rank k does not depend on the
+  vocabulary size (in one inner LOSO fold the vocabulary is 45,987 terms and k is unchanged);
+* HGB: 646 s, peak RSS 1.78 GB; hold-out F1 0.976 / FPR 2.45 % (baseline 0.991 / 0.84 %); better than
+  the baseline in LOSO on Ling (0.867 vs 0.820) and Nazario recall (0.731 vs 0.581), worse on the others;
+* SVM without γ tuning (kept as reference): 1,717 s, peak RSS 2.72 GB; hold-out F1 0.977;
+* random forest: 4,316 s, peak RSS 1.55 GB; hold-out F1 0.973 / FPR 2.68 % with train F1 1.000
+  (memorises the training split); LOSO better than the baseline on Ling (0.865 vs 0.820) and Nazario
+  recall (0.714 vs 0.581), worse on CEAS_08, Enron and SpamAssasin (worst F1 0.767 vs 0.795);
+* SVM with the γ grid: run stopped on 2026-11-29 during its first CV stage (nothing written), to free
+  memory for the ensemble before the week-3 deadline. The SVM results reported for week 3 are therefore
+  those of the previous grid (C ∈ {0.1, 1, 10}, γ fixed at 1/k), while `11_advanced_models.py` now holds
+  the γ grid: re-running it will not reproduce them. The γ run is planned for week 4;
+* `models_svd_pipelines.py` deleted on 2026-11-29 after checking that no script imports it (still in
+  the git history, commit 30a0adb).
+
+Problem caught: the AI presented its choice of models as "seen in class" without having read the course
+material, and left γ, the parameter the course singles out as controlling RBF complexity, at its
+default.
+
+---
+
+### F-3: algorithm outside the course (fastText), after a vague prompt was withdrawn
+**Author:** Florian · **Date:** 2026-11-29 · **Module:** M6 out-of-course model (step 3, items 6–8)
+
+**Prompt 1 (withdrawn):** *"Write every piece of code you can that week 3 asks for, even if it can only
+be run later; I will review it afterwards."* [« fais tous les codes que tu peux et qui sont demandés dans
+le week 3 … je les relirai après pour vérifier »]. The AI wrote five scripts, two of which (a measure of
+the limitation, a Lab 4 feature-selection study) the step-3 guidelines do not ask for. All five were
+moved out of the repository before any full run.
+
+**Prompt 2 (used):** the F-2 preamble, then *"Write a single file, scripts/13_fasttext.py, with the same
+structure and asserts as scripts/11_advanced_models.py. Do not modify src/phish/ or requirements.txt.
+Model: supervised fastText on text_mask, with the library's default hyper-parameters except subwords
+(minn=3, maxn=6, Bojanowski et al. 2017) and word bigrams (wordNgrams=2, Joulin et al. 2017); thread=1
+and a seed for reproducibility. No tuning. Evaluation: frozen hold-out, F1 on the training split to judge
+overfitting, then LOSO. Results in reports/tables/fasttext_results.csv, hold-out predictions in
+pred_fasttext_test.parquet. Install fasttext in .venv and give the installed version; if installation
+fails, stop and say so. Checks: py_compile, then the full run with its time and peak memory."*
+
+**AI output:** `scripts/13_fasttext.py`; fasttext 0.9.3 installed in `.venv`.
+
+**What we verified:**
+* the defaults the model actually trained with, read on the fitted object (lr 0.1, dim 100, epoch 5,
+  minCount 1, softmax loss), and that only minn, maxn and wordNgrams differ; `requirements.txt` unchanged;
+* two trainings with thread=1 and the seed give identical probabilities;
+* in fasttext 0.9.3, `predict()` on a single string fails with NumPy 2 (`np.array(copy=False)`); the
+  script always passes a list, which goes through another code path;
+* on a 1,800-mail sample every probability stayed at 0.50 (no learning with the default 5 epochs); on
+  15,000 mails it learns. This was a check of the code, not a result;
+* full run: 539 s, peak RSS 2.30 GB; asserts pass. Hold-out F1 0.958 / FPR 4.32 % (baseline 0.991 /
+  0.84 %), train F1 0.962: train and test scores are almost equal, so the default 5 epochs underfit
+  rather than overfit. LOSO F1: CEAS_08 0.903, Enron 0.800, Ling 0.791, SpamAssasin 0.633 (FPR 29.2 %);
+  recall Nazario 0.749 (baseline 0.581), Nigerian_Fraud 0.981. Better than the baseline only on Nazario,
+  the most recent phishing; tuning the number of epochs would need a nested selection (week 4).
+
+Problem caught: the vague first prompt produced more code than the guidelines require (the project was
+drifting towards a research study); the precise second prompt limits the work to the required model.
+
+---
+
+### F-4: ensemble learning by soft voting of models with different inputs
+**Author:** Florian · **Date:** 2026-11-29 · **Module:** ensemble (step 3, item 5)
+
+**Prompt:** the F-2 preamble, then *"Write a single file, scripts/12_ensemble.py, modelled on
+scripts/11_advanced_models.py: load_split(), loso_folds(), full_report, the same asserts (labels ∈ {0,1},
+test = 14,278, 6 sources, held-out source absent from the LOSO training set). Do not modify src/phish/ or 11.
+Soft-voting ensemble (mean of the probabilities, threshold 0.5) of 3 models that differ in algorithm AND in
+input: logistic regression on word TF-IDF (text_mask), logistic regression on character 3-5-gram TF-IDF,
+HistGradientBoosting on the 8 statistics of phish.features.EmailStats. Hyper-parameters fixed a priori at the
+top of the file, no tuning, so that no test set is used to choose. Vectorisers fitted on the training part
+only. Evaluation: frozen hold-out, then LOSO (recall only for Nazario and Nigerian_Fraud). For comparison,
+also give the score of each of the 3 models alone. One results file, reports/tables/ensemble_results.csv,
+and the hold-out predictions in pred_ensemble_test.parquet (columns source, label, score, yhat). Checks:
+py_compile, a test on a small real sample (saying that it is not a result), then the full run with its time
+and peak memory (/usr/bin/time -l). If 11 is still running, give me the free memory before launching and
+wait for my approval."*
+
+**AI output:** `scripts/12_ensemble.py`. Fixed settings: scikit-learn defaults for the classifiers (C = 1),
+the TF-IDF settings already used in 11 (words) and in the AutoML char option (characters).
+
+**What we verified:**
+* the asserts and the protocol against 11; each vectoriser is fitted on the training part only; the
+  8 counts of `EmailStats` are computed per mail, nothing is learned from the data;
+* on a 6,000-mail sample (a check of the code, not a result): every member returns one probability in
+  [0, 1] per test mail and the vote equals the mean of the three;
+* the full run was held back while 11 was running (2.5 GB of free RAM; the character TF-IDF is the
+  memory-heavy step of AI_AUDIT #21);
+* full run (launched after 11 was stopped, with the author's approval): 508 s, peak RSS 2.46 GB;
+  asserts pass. Hold-out F1 / FPR: word LR 0.980 / 2.01 %, char LR 0.980 / 2.13 %, boosting on counts
+  0.850 / 11.34 %, vote 0.981 / 1.69 % (better than each member). LOSO F1 of the vote: CEAS_08 0.945
+  (best of all models), Enron 0.786, Ling 0.857, SpamAssasin 0.798; recall Nazario 0.675, Nigerian_Fraud
+  0.986. On Enron the vote is below the word LR alone (0.786 vs 0.828): with equal weights the weak
+  boosting member (Enron F1 0.554) pulls it down, so weighting or stacking is the next step (week 4).
+
+---
+
 ## Ambroise
 
 ### A-1: visualisation data for model selection
@@ -125,6 +268,8 @@ nested LOSO.
 **AI output:** Python script generating comparison tables and summary metrics (including precision, recall, F1, F2, MCC, PR-AUC, ROC-AUC, FPR @ 95% recall, and a comparative table across baseline, cross-corpus, and adversarial-evasion settings), alongside data-count summaries. `metrics_evaluation.py`, `data_profiler.py`, `demo_metrics.py`
 
 **What we verified:** checked the displayed metrics and counts against the dataset/evaluation logic and verified which indicators actually help compare models rather than relying on a single score.
+A later code review found three flaws in the generated `demo_metrics.py` (random split on raw data,
+silent synthetic fallback, an invented "attack" row); they are documented and fixed in AI_AUDIT #11.
 
 ---
 
@@ -186,7 +331,19 @@ nested LOSO.
 **6. Repeated use of the test set**
 - 05 prints hold-out results for all families, 05c re-evaluates, and 04 shows test diagnostics. Selection is by CV, so nothing is leaking in code. But if you ever pick or tweak anything after seeing those numbers, the test set stops being a clean estimate."
 
-**What we verified:** that data-leakage hasn't escaped our vigilance and slipped into the code.
+**What we verified:** each point was checked against the code before being accepted or rejected.
+* "What is clean": confirmed. `02_split.py:24-25` asserts that no near-duplicate cluster and no
+  normalised text is on both sides of the split (re-run on 2026-11-29: both hold, 57,108 / 14,278);
+  vectorisers are fitted on the training fold only in `04` (line 43) and `05` (`fold_features`, line 54).
+* Point 1 (selection on all sources reused in LOSO): confirmed, became AI_AUDIT #10. Measured for the
+  baseline with `09_sensitivity_checks.py`: re-selecting C without the held-out source changes LOSO F1
+  by at most 0.005. Not measured for AutoML; the week-3 models (`11`) re-select inside each LOSO fold.
+* Point 2 (inflation test reuses `best_C`): confirmed in `04` (line 127); it only affects a diagnostic.
+* Point 3 (positional alignment of `split.csv`): confirmed in `load_split()`, became AI_AUDIT #20. On
+  2026-11-29 the source and row number of all 71,386 rows of `split.csv` match `corpus.parquet`.
+* Point 4 (near-duplicates below the 0.8 threshold): not measured; kept as a known risk.
+* Points 5 and 6: the 05b CV F1 is not reported as a performance estimate, and no model was chosen on
+  the test set.
 
 ### D-2: Flaw verification 
 **Author:** Dylan · **Date:** 2026-11-22
@@ -242,7 +399,19 @@ nested LOSO.
 
 If you only fix one thing, fix #1 (nested LOSO selection), because it determines whether your generalization claim holds."
 
-**What we verified:** list of potential flaws to eventually patch.
+**What we verified:** each point was checked in the code; three were wrong.
+* Confirmed: #1 (the `05c` docstring still says "same protocol as the baseline" although the AutoML
+  configuration was selected on all six sources, AI_AUDIT #10); #2 (`05b` lines 97-98 break ties in
+  favour of `ridge_lsq`, and AutoML uses the argmax, not the 1-SE rule); #3 (`05b` line 45 reports every
+  pruned trial at step 1; the recomputed CV F1 of the top 3, 0.9827, is the real check, AI_AUDIT #8);
+  #7 (the search runs on a 20k subsample, stated as a limitation); #8 (AI_AUDIT #20); minor: `Parallel(n_jobs=2)`
+  in `05` (line 127), the memory problem of AI_AUDIT #21.
+* Already handled in the code: #4, the Brier score is only computed when the scores lie in [0, 1]
+  (`metrics.py:38`); #6, single-class LOSO folds return recall only (`metrics.py:26-27`).
+* Wrong: #5, there is no label conflict to resolve (`audit_duplicates.csv`: 0 conflicting groups and
+  0 conflicting clusters); #9, the hand-made counts are scaled with `MaxAbsScaler` and are all ≥ 0
+  (`features.py:69`), so ComplementNB and chi2 never receive negative values; minor, there is no `rng`
+  variable in `05`.
 
 ### D-3: Features integration flaw 
 **Author:** Dylan · **Date:** 2026-11-22
@@ -300,6 +469,5 @@ If I had to pick one path: force char n-grams on, add the normalization and stru
 | `scripts/07_latex_tables.py` text macros, report and README rewording (2026-11-22) | every number of the prose generated from result files (AI_AUDIT #12) | static check: all 51 macros defined; sentences re-read against the tables |
 | `reports/latex/main.tex`, `automl_discussion.tex` (2026-11-22) | report shortened (~20 %) and rewritten in plainer English; content, tables, figures and numbers unchanged | labels, references, citations and macros checked; every sentence re-read by the team before submission |
 | `demo_metrics.py` (2026-11-22) | frozen split, no synthetic fallback, fake attack removed (AI_AUDIT #11) | old and new versions run side by side |
-**What we verified:** the replay reproduces the model family of all 34 logged trials, and the
-re-computed CV F1 of the top 3 configurations equals the logged values (0.9827). Only after this
-check was the configuration saved and evaluated.
+| Week-3 report text (2026-11-29) | fact-check of the Gemini draft (list of false claims with the file or table that disproves each, AI_AUDIT #23); draft of the step-3 sections (limitation, advanced models, plan corrections, analysis, ensemble, fastText and references, comparison table) | text re-read and rewritten by Florian; every number re-checked against `baseline_results.json`, `automl_best_results.json`, `advanced_holdout.csv`, `advanced_loso.csv`, `ensemble_results.csv`, `fasttext_results.csv`; both references checked |
+| `ai-governance/*.md` (2026-11-29) | factual corrections (a wrong variable name, fixes marked as applied that were only planned, line references), drafts of F-2 to F-4 | each change re-read against the code; points needing a team decision left open |

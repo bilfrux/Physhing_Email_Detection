@@ -12,5 +12,8 @@ optuna==5.1.0
 datasketch==2.0.0
 pyarrow==26.0.1
 
+# Out-of-course model (scripts/13_fasttext.py)
+fasttext==0.9.3
+
 # Dataset download (importdataset.py)
 kagglehub==0.3.13

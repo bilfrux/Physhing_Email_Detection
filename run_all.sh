@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rebuilds every table and figure of the report from data/raw (about 45 min).
+# Rebuilds every table and figure of the report from data/raw
+# (about 45 min for steps 01-09, plus several hours for the week-3 models, mostly 11).
 # Run it inside the venv:  source .venv/bin/activate && bash run_all.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -19,3 +20,13 @@ python scripts/06_summary_figures.py    # figures 7 and 8
 python scripts/08_uncertainty.py        # confidence intervals
 python scripts/09_sensitivity_checks.py # extra checks
 python scripts/07_latex_tables.py       # LaTeX tables, needs all the above
+
+# Week 3 (step 3). 11 runs one model per call and needs 04 and 05c (its figure reads their results).
+# Measured on an 8 GB laptop: hgb 11 min, rf 72 min, svm_rbf 29 min with the week-3 grid.
+# 11 now also tunes gamma for svm_rbf (3x more candidates), so this run will not reproduce the
+# week-3 SVM numbers (gamma fixed at 1/k), see PROMPT_LOG F-2.
+python scripts/11_advanced_models.py hgb      # gradient boosting on TF-IDF + SVD
+python scripts/11_advanced_models.py rf       # random forest on TF-IDF + SVD
+python scripts/11_advanced_models.py svm_rbf  # RBF-kernel SVM (Nystroem) on TF-IDF + SVD
+python scripts/12_ensemble.py           # soft vote of three different models (~9 min)
+python scripts/13_fasttext.py           # out-of-course model, needs fasttext (~9 min)

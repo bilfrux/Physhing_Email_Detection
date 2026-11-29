@@ -1,0 +1,8 @@
+model,eval,held_out,params,n,pos_rate,recall,precision,f1,balanced_acc,accuracy,fpr,precision_at_5pct,roc_auc,pr_auc,train_f1,fit_seconds,brier
+fasttext,holdout,,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",14278,0.4751,0.9623,0.9527,0.9575,0.9595,0.9594,0.0432,0.5395,0.9903,0.9892,0.9622,64,
+fasttext,loso,CEAS_08,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",31781,0.4927,0.9125,0.8936,0.9029,0.9034,0.9033,0.1056,0.3127,0.96,0.9587,,59,
+fasttext,loso,Enron,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",27719,0.4586,0.8251,0.7769,0.8003,0.8122,0.8111,0.2008,0.1778,0.8824,0.8542,,55,
+fasttext,loso,Ling,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",2742,0.1546,0.8774,0.7195,0.7906,0.9074,0.9282,0.0626,0.4247,0.9582,0.8661,,78,0.068
+fasttext,loso,Nazario,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",1435,1.0,0.7491289198606271,,,,,,,,,,91,
+fasttext,loso,Nigerian_Fraud,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",2637,1.0,0.981039059537353,,,,,,,,,,80,
+fasttext,loso,SpamAssasin,"{""minn"": 3, ""maxn"": 6, ""wordNgrams"": 2}",5072,0.2054,0.9866,0.4664,0.6334,0.8474,0.7654,0.2918,0.1511,0.9676,0.8885,,96,
