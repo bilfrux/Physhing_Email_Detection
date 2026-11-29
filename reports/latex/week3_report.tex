@@ -16,6 +16,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}% two-line column header
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \setlist{nosep,leftmargin=1.3em}
 \captionsetup{font=small,labelfont=bf}
@@ -99,9 +100,10 @@ The rank $k$ and the main hyper-parameter of each model are chosen by grouped 5-
 
 \begin{table}[H]\centering\small
 \caption{Hold-out F1 with 95\% bootstrap interval, McNemar test against the baseline (e-mails misclassified only by the baseline / only by the model), and recall on Nazario with 95\% Wilson interval.}\label{tab:signif}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lcccc}
 \toprule
-Model & Hold-out F1 [95\% CI] & Only baseline / only model wrong & McNemar $p$ (Holm) & Nazario recall [95\% CI] \\
+Model & \hd{Hold-out F1\\(95\% CI)} & \hd{Wrong only for\\baseline / model} & \hd{McNemar $p$\\(Holm)} & \hd{Nazario recall\\(95\% CI)} \\
 \midrule
 Baseline TF-IDF + LR & 0.991 [0.990, 0.993] & -- & -- & 0.580 [0.555, 0.606] \\
 AutoML v0.1 (ridge) & 0.990 [0.988, 0.991] & 62 / 87 & 0.049 & 0.623 [0.598, 0.648] \\
@@ -112,6 +114,7 @@ Ensemble (soft vote) & 0.981 [0.979, 0.983] & 41 / 182 & $<0.001$ & 0.675 [0.650
 fastText & 0.957 [0.954, 0.961] & 42 / 505 & $<0.001$ & 0.749 [0.726, 0.771] \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \textbf{Limits of this analysis.} Each model is run once (no seed variance). LOSO predictions are not saved per e-mail, so LOSO comparisons are not paired and therefore conservative. $\gamma$ of the SVM and the number of epochs of fastText are not tuned, and the soft vote uses equal weights.
@@ -122,9 +125,10 @@ We combine three models that differ both in algorithm and in input, so that they
 
 \begin{table}[H]\centering\small
 \caption{Soft-voting ensemble and its members.}\label{tab:ensemble}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llccccc}
 \toprule
-Model & Input & Hold-out F1 & Hold-out FPR & Worst LOSO F1 & Worst LOSO FPR & Nazario recall \\
+Model & Input & \hd{Hold-out\\F1} & \hd{Hold-out\\FPR} & \hd{Worst\\LOSO F1} & \hd{Worst\\LOSO FPR} & \hd{Nazario\\recall} \\
 \midrule
 LR (word) & word TF-IDF & 0.980 & 2.01\% & \textbf{0.820} & 18.6\% & 0.652 \\
 LR (char) & char 3--5-gram TF-IDF & 0.980 & 2.13\% & 0.801 & 21.9\% & \textbf{0.685} \\
@@ -132,6 +136,7 @@ Boosting (counts) & 8 hand-made counts & 0.850 & 11.34\% & 0.488 & 22.3\% & 0.58
 Soft vote & all three & \textbf{0.981} & \textbf{1.69\%} & 0.786 & \textbf{17.9\%} & 0.675 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 The vote is slightly better than each member on the hold-out and has the lowest worst-case FPR. Its worst LOSO F1 (0.786, Enron held out), however, is below the word model alone (0.820): the boosting model on counts is weak on its own (worst F1 0.488) and pulls the average down on the hardest source. Equal weights are therefore not optimal; a weighted vote or stacking is planned for week 4.
 
@@ -176,7 +181,7 @@ fastText (subwords) & 0.957 & 4.32\% & 0.903 & 0.800 & 0.791 & 0.633 & \textbf{0
 
 \textbf{No single model dominates.} The baseline remains best in-distribution, the SVM is the most robust on the worst unseen source, the tree models and fastText are best on recent phishing, and the soft vote has the best F1 on CEAS\_08 and the lowest hold-out FPR of the week-3 models.
 
-\textbf{The benchmark and recent phishing pull in opposite directions.} Figure~\ref{fig:inverse} plots, for our seven models, hold-out F1 against recall on Nazario. The two are almost inversely ranked (Spearman $\rho = -0.86$, $p = 0.014$; Kendall $\tau = -0.71$): the model that scores best on the benchmark detects recent phishing worst, and vice versa, with the SVM as the only clear exception. Our interpretation is that the random hold-out, made mostly of e-mails from the 2000s, rewards fitting the vocabulary of the old corpora; models with smoother representations (LSA components, averaged subword embeddings) fit these corpora less closely and recognise more unseen scams. Optimising this benchmark therefore moves away from the real objective, which is exactly what happened to our AutoML search (cause (iii)). With seven related models and a single recent source this is an observation, not a law, and we will test it directly in week 4.
+\textbf{The benchmark and recent phishing pull in opposite directions.} Figure~\ref{fig:inverse} plots, for our seven models, hold-out F1 against recall on Nazario. The two are almost inversely ranked (Spearman $\rho = -0.86$, $p = 0.014$; Kendall $\tau = -0.71$): the model that scores best on the benchmark detects recent phishing worst, and vice versa, with the SVM as the only clear exception. Our interpretation is that the random hold-out, made mostly of e-mails from the 2000s, rewards fitting the vocabulary of the old corpora; models with smoother representations (LSA components, averaged subword embeddings) fit these corpora less closely and recognise more unseen scams. This gain is not free in-distribution: the models that recall more of Nazario also have a higher hold-out FPR (1.7--4.3\% vs 0.7--0.8\%), so part of it may come from a more permissive decision boundary. It is not simply a matter of flagging more e-mails, however: on the four unseen mixed sources, gradient boosting, the random forest and the soft vote have a lower mean LOSO FPR than the baseline (10.2--10.5\% vs 13.5\%) while recalling 9--15 points more of Nazario; only fastText pays for its recall with more false positives (16.5\%). Separating the two effects requires recall at a fixed FPR, which needs per-e-mail LOSO predictions (week 4). Optimising this benchmark therefore moves away from the real objective, which is exactly what happened to our AutoML search (cause (iii)). With seven related models and a single recent source this is an observation, not a law, and we will test it directly in week 4.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -213,7 +218,7 @@ The main lesson is methodological. On this dataset, the hold-out score is not on
 
 \textbf{Planned for week 4.}
 \begin{itemize}
-\item Test the inverse relation directly: vary the regularisation of a single model and measure hold-out F1 and Nazario recall together.
+\item Test the inverse relation directly: vary the regularisation of a single model and measure hold-out F1 and Nazario recall together, comparing models at a fixed false-positive rate so that a more permissive threshold cannot explain the gain.
 \item Tune $\gamma$ of the SVM and the number of epochs of fastText with nested selection.
 \item Replace equal weights by a weighted vote or stacking (meta-model trained on out-of-fold predictions).
 \item Save LOSO predictions per e-mail so that LOSO comparisons can be paired, and commit the split identifiers (AI\_AUDIT \#20--\#22).
