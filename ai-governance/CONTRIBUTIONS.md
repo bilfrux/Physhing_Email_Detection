@@ -23,7 +23,7 @@ corresponding module.
 
 | Member | Module owned | Module reviewed | PROMPT_LOG entries | AI_AUDIT entries |
 |---|---|---|---|---|
-| Imene Khelil | M1 | M2, M3, M4 | I-1, I-2, I-3 | #1–#5, #9-#11 |
+| Imene Khelil | M1, M2, M3, M4 |  | I-1, I-2, I-3 | #1–#5, #9-#11 |
 | Florian | M4 | M1, M2, M3 | F-1 | #6, #7, #8 |
 | Ambroise | M3 | M1, M2, M4 | A-1, A-2 | #14–#16 |
 | Dylan | M2 | M1, M3, M4 | D-1, D-2, D-3, D-4 | #12, #13 |
