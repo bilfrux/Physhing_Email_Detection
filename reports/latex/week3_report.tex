@@ -1,0 +1,235 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../figures/}}
+
+\title{\textbf{Phish or Not?}\\[2pt]\large Does a Phishing E-mail Detector Generalise to Unseen E-mail Sources?\\[4pt]
+\normalsize Week 3 report: improving AutoML v0.1 with advanced, ensemble and out-of-course models}
+\author{Imene Khelil \and Florian \and Ambroise \and Dylan\\[2pt]\small ESILV, Machine Learning 2026 (N.~Mellouli), major OCC}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Our week-2 models reach F1 = 0.99 on a random hold-out but lose up to 0.26 F1 points on an e-mail source they have never seen, and detect only 58\% of the most recent phishing corpus. In week 3 we tested whether richer models close this gap. We implemented an RBF-kernel SVM, a random forest and gradient boosting on a latent semantic representation, a soft-voting ensemble of three models with different inputs, and fastText, a shallow neural network with subword information. Hyper-parameters are selected without the held-out source (nested selection), and every difference with the baseline is tested (bootstrap intervals, McNemar test with Holm correction, Wilson intervals). No new model matches the baseline in-distribution (all significantly worse, $p<0.001$), but the SVM degrades least on the hardest unseen source (worst-case F1 0.823 vs 0.795) and the tree models and fastText raise recall on recent phishing from 0.58 to 0.71--0.75. Across our seven models, hold-out F1 and recall on recent phishing are almost inversely ranked (Spearman $\rho=-0.86$): on this dataset, the better a model fits the benchmark, the worse it detects new scams.
+\end{abstract}
+
+\noindent\textbf{Setting (recap of weeks 1--2).} We use the public \emph{Phishing Email Dataset}, six corpora collected between 1998 and 2022 (CEAS\_08, Enron, Ling, Nazario, Nigerian\_Fraud, SpamAssassin). After removing exact and near-duplicates, 71,386 e-mails remain, split once into 57,108 training and 14,278 test e-mails. Our question is whether a detector trained on some sources still works on a new one, so every model is evaluated twice: on the frozen hold-out and in leave-one-source-out (LOSO). The baseline is TF-IDF + logistic regression; AutoML v0.1 is an Optuna search whose best configuration is a ridge classifier on word and character n-grams.
+
+%=====================================================================
+\section{Limitation of the last version}\label{sec:limit}
+In-distribution, both v0.1 models are near-perfect (hold-out F1 0.991 for the baseline, 0.990 for AutoML). On a source never seen in training, their performance drops: LOSO F1 falls to 0.795--0.934 for the baseline and 0.728--0.920 for AutoML, with false-positive rates (FPR) up to 24.0\% (baseline, Enron held out). On Nazario, the most recent phishing corpus (2016--2022), the baseline detects only 58\% of the e-mails, and AutoML 62\%. We see three causes.
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Lexical features do not transfer.} Word features cannot relate unseen or paraphrased wording to known patterns. Character n-grams, used by the AutoML model, only cover surface spelling variants such as ``p4ypal''.
+\item \textbf{The corpus is predictable by source.} A classifier guesses the source from the raw text with 98.7\% accuracy, and still with 95.0\% after masking URLs, addresses and digits. A model can therefore learn source artefacts instead of phishing.
+\item \textbf{Model selection rewarded the wrong objective.} The AutoML search was scored by in-distribution cross-validation, which is saturated (CV F1 0.9827, $\sigma = 0.0001$, training F1 1.0). It picked a configuration that generalises worse than the simpler baseline (worst LOSO F1 0.728 vs 0.795).
+\end{enumerate}
+\textbf{Secondary limitations.}
+\begin{itemize}
+\item AutoML hyper-parameters were searched on a 20,000-e-mail subsample, so the chosen regularisation and vocabulary thresholds may not be optimal on the full training split.
+\item The search (run 2) was stopped by us after 34 trials, before Optuna saved its state; the best configuration was recovered by replaying the seeded sampler from the log. This replay is only bit-reproducible on the machine that ran it (AI\_AUDIT \#8).
+\item Thresholds are fixed (0 for ridge scores, 0.5 for probabilities) and no model is recalibrated; calibration is only measured, for the baseline.
+\item Cross-source de-duplication keeps the copy of the first source, so 402 SpamAssassin and 121 Nigerian\_Fraud e-mails are counted under Enron. This is a composition bias, not leakage.
+\item Nazario and Nigerian\_Fraud contain only malicious e-mails: when they are held out, only recall can be measured.
+\item Texts are truncated at 20,000 characters, which affects 0.09--1.05\% of the e-mails per source.
+\item On an 8\,GB laptop each script peaks at 1.1--2.7\,GB of memory and the random forest takes 72 minutes, so runs are sequential.
+\end{itemize}
+
+%=====================================================================
+\section{Advanced versions of algorithms seen in class}\label{sec:advanced}
+We implemented advanced versions of three course algorithms: an RBF-kernel SVM, a random forest and gradient boosting (\texttt{scripts/11\_advanced\_models.py}). Tree ensembles and kernel SVMs cannot run directly on 50,000 sparse TF-IDF features, so the masked text is first reduced by TruncatedSVD (latent semantic analysis, LSA, the sparse-matrix counterpart of PCA) to $k \in \{100, 300\}$ dimensions. On this representation:
+\begin{itemize}
+\item \textbf{RBF-kernel SVM}, approximated with the Nyström method (1,000 components) followed by a linear SVM, because an exact kernel SVC scales as $O(n^2)$ on 57,108 e-mails;
+\item \textbf{Random forest} of 100 trees;
+\item \textbf{Histogram gradient boosting} with early stopping.
+\end{itemize}
+The rank $k$ and the main hyper-parameter of each model are chosen by grouped 5-fold cross-validation with the one-standard-error rule. In LOSO this choice is made again inside each fold, with 3 inner folds and without the held-out source (nested selection), which removes cause (iii) for these models. Chosen settings: gradient boosting $k=300$, learning rate 0.1; random forest $k=100$, \texttt{min\_samples\_leaf} $=1$; SVM $k=100$, $C=10$, $\gamma = 1/k$ (tuning $\gamma$ is planned for week 4). Figure~\ref{fig:advanced} compares the three models with the week-2 models.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.86\linewidth]{fig9_advanced_models.png}
+\caption{Advanced models on LSA features vs the baseline and AutoML v0.1: F1 on the hold-out and on each held-out source (recall for the two phishing-only sources).}\label{fig:advanced}
+\end{figure}
+
+%=====================================================================
+\section{Learning and testing plan}\label{sec:plan}
+\textbf{Data and corpus construction.} The six corpora span more than 20 years and very different class balances, from 100\% malicious (Nazario, Nigerian\_Fraud) to 15.5\% (Ling). Duplicates are removed in two stages (\texttt{01\_audit\_and\_build.py}): exact duplicates by normalised text hash, then near-duplicate clusters found with MinHash-LSH on word 5-shingles (Jaccard $\geq 0.8$), keeping one e-mail per cluster. Two text versions are used: \emph{minimal cleaning} (lower case, no punctuation) and \emph{masked text} (URLs, e-mail addresses and digits replaced by tokens). Masking only lowers source accuracy from 96.1\% to 95.0\%: it mitigates the source shortcut but does not remove it. Hand-made features are eight counts (log characters, log words, URLs, e-mail addresses, numbers per word, exclamation marks and currency symbols per 1,000 characters, urgency words); upper-case ratio and punctuation spacing are deliberately excluded because they only identify Enron and Ling.
+
+\textbf{Construction of the sets.}
+\begin{itemize}
+\item \textbf{Frozen hold-out} (\texttt{02\_split.py}): one 80/20 split, grouped by near-duplicate cluster, used by every script. Assertions check that no cluster and no text hash is shared between train and test.
+\item \textbf{Internal cross-validation}: 5 folds on the full training split for the baseline, 3 folds on a 20,000-e-mail subsample for the AutoML search. Folds are grouped by cluster and stratified by source $\times$ label, so every source appears in every fold; this is why in-distribution CV cannot detect source shortcuts.
+\item \textbf{Leave-one-source-out}: train on five corpora, test on the sixth. F1 and FPR are reported on the four sources containing both classes; Nazario and Nigerian\_Fraud measure recall only.
+\end{itemize}
+
+\textbf{Control of overfitting.} De-duplication before splitting prevents memorising repeated templates; the one-standard-error rule picks the strongest regularisation within one standard error of the best validation score; TF-IDF vocabularies are pruned (\texttt{min\_df}, \texttt{max\_features}, sublinear TF); the AutoML search tunes L2 penalties, tree depth and leaf size and prunes weak trials early. Overfitting is monitored through the gap between training and test F1 (Section~\ref{sec:analysis}).
+
+\textbf{Corrections made in week 3.} Hyper-parameters of the advanced models are selected again inside each LOSO fold, without the held-out source, so selection never sees the source it is tested on. The ensemble and fastText use settings fixed in advance (library defaults), so no selection step can see test data. All differences with the baseline are now tested statistically.
+
+%=====================================================================
+\section{Evaluation protocol and critical analysis}\label{sec:analysis}
+\textbf{Protocol.} Each model is trained once on the frozen training split and evaluated on the 14,278 hold-out e-mails, then trained and evaluated in each of the six LOSO folds. Because our question is generalisation to an unseen source, the \textbf{worst LOSO F1} is the main robustness criterion; hold-out F1 is secondary. To decide whether a difference is real, we re-use the saved test predictions (\texttt{scripts/14\_significance.py}, no refit): 95\% bootstrap intervals for F1 and FPR (2,000 resamples), an exact McNemar test against the baseline, which counts only the e-mails on which the two models disagree, with Holm's correction for the six comparisons, and 95\% Wilson intervals for recall and FPR in LOSO. The ensemble and fastText are described in Sections~\ref{sec:ensemble}--\ref{sec:explain}.
+
+\textbf{Findings.}
+\begin{enumerate}
+\item Every week-3 model is significantly below the baseline in-distribution (hold-out F1 0.957--0.981 vs 0.991, FPR 1.7--4.3\% vs 0.84\%, Holm-corrected $p<0.001$). The soft vote, for instance, gets 182 e-mails wrong that the baseline gets right, and only 41 the other way round.
+\item Out of distribution the picture reverses. Gradient boosting, the random forest, the soft vote and fastText detect much more of Nazario (recall 0.675--0.749 vs 0.580), and their Wilson intervals do not overlap the baseline's.
+\item The SVM is the only model whose worst LOSO F1 beats the baseline (0.823 vs 0.795). Except fastText, all week-3 models also lower the worst LOSO FPR (15.2--17.9\% vs 24.0\%).
+\item A better in-distribution score does not imply better generalisation: AutoML has the lowest hold-out FPR (0.68\%) but the worst LOSO F1 of the week-2 models (0.728).
+\item The random forest memorises its training split (training F1 1.000 vs 0.973 on test), gradient boosting slightly (0.989 vs 0.976), while fastText underfits (training F1 0.962, test 0.957).
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Hold-out F1 with 95\% bootstrap interval, McNemar test against the baseline (e-mails misclassified only by the baseline / only by the model), and recall on Nazario with 95\% Wilson interval.}\label{tab:signif}
+\begin{tabular}{lcccc}
+\toprule
+Model & Hold-out F1 [95\% CI] & Only baseline / only model wrong & McNemar $p$ (Holm) & Nazario recall [95\% CI] \\
+\midrule
+Baseline TF-IDF + LR & 0.991 [0.990, 0.993] & -- & -- & 0.580 [0.555, 0.606] \\
+AutoML v0.1 (ridge) & 0.990 [0.988, 0.991] & 62 / 87 & 0.049 & 0.623 [0.598, 0.648] \\
+SVM-RBF on LSA & 0.977 [0.974, 0.979] & 45 / 246 & $<0.001$ & 0.590 [0.565, 0.615] \\
+Gradient boosting on LSA & 0.976 [0.973, 0.979] & 47 / 256 & $<0.001$ & 0.731 [0.708, 0.753] \\
+Random forest on LSA & 0.973 [0.970, 0.976] & 43 / 293 & $<0.001$ & 0.714 [0.690, 0.736] \\
+Ensemble (soft vote) & 0.981 [0.979, 0.983] & 41 / 182 & $<0.001$ & 0.675 [0.650, 0.698] \\
+fastText & 0.957 [0.954, 0.961] & 42 / 505 & $<0.001$ & 0.749 [0.726, 0.771] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Limits of this analysis.} Each model is run once (no seed variance). LOSO predictions are not saved per e-mail, so LOSO comparisons are not paired and therefore conservative. $\gamma$ of the SVM and the number of epochs of fastText are not tuned, and the soft vote uses equal weights.
+
+%=====================================================================
+\section{Ensemble learning}\label{sec:ensemble}
+We combine three models that differ both in algorithm and in input, so that they do not fail on the same e-mails (\texttt{scripts/12\_ensemble.py}): logistic regression on word TF-IDF of the masked text, logistic regression on character 3--5-gram TF-IDF (robust to spelling variants), and histogram gradient boosting on the eight hand-made counts. The ensemble averages the three predicted probabilities and flags an e-mail as malicious above 0.5 (soft voting). Hyper-parameters are scikit-learn defaults ($C=1$), fixed in advance, and vectorisers are fitted on the training part of each fold only. Each member is also evaluated alone, to measure what the vote adds (Table~\ref{tab:ensemble}).
+
+\begin{table}[H]\centering\small
+\caption{Soft-voting ensemble and its members.}\label{tab:ensemble}
+\begin{tabular}{llccccc}
+\toprule
+Model & Input & Hold-out F1 & Hold-out FPR & Worst LOSO F1 & Worst LOSO FPR & Nazario recall \\
+\midrule
+LR (word) & word TF-IDF & 0.980 & 2.01\% & \textbf{0.820} & 18.6\% & 0.652 \\
+LR (char) & char 3--5-gram TF-IDF & 0.980 & 2.13\% & 0.801 & 21.9\% & \textbf{0.685} \\
+Boosting (counts) & 8 hand-made counts & 0.850 & 11.34\% & 0.488 & 22.3\% & 0.585 \\
+Soft vote & all three & \textbf{0.981} & \textbf{1.69\%} & 0.786 & \textbf{17.9\%} & 0.675 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The vote is slightly better than each member on the hold-out and has the lowest worst-case FPR. Its worst LOSO F1 (0.786, Enron held out), however, is below the word model alone (0.820): the boosting model on counts is weak on its own (worst F1 0.488) and pulls the average down on the hardest source. Equal weights are therefore not optimal; a weighted vote or stacking is planned for week 4.
+
+%=====================================================================
+\section{An algorithm outside the scope of the course}\label{sec:choice}
+We chose \textbf{fastText} \cite{joulin2017,bojanowski2017}, a shallow neural network for text classification. It lies outside the course, which covers linear models, kernels, trees and ensembles, and it directly targets cause (i) of our limitation. A fine-tuned transformer such as DistilBERT was our first idea, but it requires a GPU that we do not have.
+
+%=====================================================================
+\section{Explanation of the algorithm and justification}\label{sec:explain}
+\textbf{How it works.} fastText \cite{joulin2017} maps each word and word bigram of an e-mail to a learned 100-dimensional embedding, averages these embeddings into one document vector, and feeds it to a linear softmax classifier. Embeddings and classifier are trained jointly by stochastic gradient descent. With subword information \cite{bojanowski2017}, each word is also represented by the sum of its character 3- to 6-gram vectors, so a word never seen in training (a new brand, a misspelling, an obfuscated token) still gets a vector built from its pieces.
+
+\textbf{Why this choice.} Our models fail on new sources partly because their vocabulary does not cover the wording of those sources (cause (i)). Subword embeddings are designed for exactly this problem, and an averaged embedding is smoother than a sparse TF-IDF vector, so the model should rely less on exact source-specific tokens. fastText also fits our resources: one training on 57,108 e-mails takes about a minute on a CPU.
+
+\textbf{Settings} (\texttt{scripts/13\_fasttext.py}). Library defaults (learning rate 0.1, 5 epochs, dimension 100) except \texttt{minn} $=3$, \texttt{maxn} $=6$ (subwords) and \texttt{wordNgrams} $=2$. A single thread and a fixed seed make training reproducible. Nothing is tuned, so no test data is used for selection.
+
+%=====================================================================
+\section{Implementation, evaluation and comparison}\label{sec:comparison}
+All week-3 models use the same frozen split, LOSO folds and metric functions as the week-2 models, so every row of Table~\ref{tab:all} is directly comparable. Before fitting, each script checks that labels are 0/1, that the test set is the frozen 14,278 e-mails, that all six sources are present and, in every LOSO fold, that the held-out source is absent from training.
+
+\begin{table}[H]\centering\small
+\caption{All models on the hold-out and in leave-one-source-out (F1 on the four mixed sources, recall on the two phishing-only sources). Best value of each column in bold.}\label{tab:all}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{2}{c}{Hold-out} & \multicolumn{4}{c}{LOSO F1} & \multicolumn{2}{c}{LOSO recall} & \multicolumn{2}{c}{LOSO worst case} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Model & F1 & FPR & CEAS\_08 & Enron & Ling & SpamAss. & Nazario & Nigerian & F1 & FPR \\
+\midrule
+Baseline TF-IDF + LR & \textbf{0.991} & 0.84\% & 0.934 & 0.830 & 0.820 & 0.795 & 0.580 & \textbf{0.992} & 0.795 & 24.0\% \\
+AutoML v0.1 (ridge) & 0.990 & \textbf{0.68\%} & 0.920 & 0.803 & 0.728 & 0.746 & 0.623 & 0.988 & 0.728 & 19.1\% \\
+SVM-RBF on LSA & 0.977 & 2.48\% & 0.914 & \textbf{0.833} & 0.844 & \textbf{0.823} & 0.590 & 0.989 & \textbf{0.823} & 15.9\% \\
+Gradient boosting on LSA & 0.976 & 2.45\% & 0.928 & 0.819 & \textbf{0.867} & 0.776 & 0.731 & 0.982 & 0.776 & 16.8\% \\
+Random forest on LSA & 0.973 & 2.68\% & 0.923 & 0.812 & 0.865 & 0.767 & 0.714 & 0.982 & 0.767 & \textbf{15.2\%} \\
+Ensemble (soft vote) & 0.981 & 1.69\% & \textbf{0.945} & 0.786 & 0.857 & 0.798 & 0.675 & 0.986 & 0.786 & 17.9\% \\
+fastText (subwords) & 0.957 & 4.32\% & 0.903 & 0.800 & 0.791 & 0.633 & \textbf{0.749} & 0.981 & 0.633 & 29.2\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{fastText.} fastText recalls the most of Nazario (0.749 vs 0.580 for the baseline), which supports the subword hypothesis for recent phishing. Elsewhere it is the weakest model, with 29.2\% false positives when SpamAssassin is held out. Its training F1 (0.962) is almost equal to its test F1 (0.957): with the default 5 epochs it underfits, and more epochs should be tried before drawing conclusions on its capacity.
+
+\textbf{No single model dominates.} The baseline remains best in-distribution, the SVM is the most robust on the worst unseen source, the tree models and fastText are best on recent phishing, and the soft vote has the best F1 on CEAS\_08 and the lowest hold-out FPR of the week-3 models.
+
+\textbf{The benchmark and recent phishing pull in opposite directions.} Figure~\ref{fig:inverse} plots, for our seven models, hold-out F1 against recall on Nazario. The two are almost inversely ranked (Spearman $\rho = -0.86$, $p = 0.014$; Kendall $\tau = -0.71$): the model that scores best on the benchmark detects recent phishing worst, and vice versa, with the SVM as the only clear exception. Our interpretation is that the random hold-out, made mostly of e-mails from the 2000s, rewards fitting the vocabulary of the old corpora; models with smoother representations (LSA components, averaged subword embeddings) fit these corpora less closely and recognise more unseen scams. Optimising this benchmark therefore moves away from the real objective, which is exactly what happened to our AutoML search (cause (iii)). With seven related models and a single recent source this is an observation, not a law, and we will test it directly in week 4.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.68\linewidth,height=6cm,
+  xlabel={Hold-out F1}, ylabel={Recall on Nazario (2016--2022)},
+  xmin=0.952, xmax=0.997, ymin=0.55, ymax=0.78,
+  grid=major, grid style={gray!20},
+  tick label style={font=\small}, label style={font=\small},
+  xtick={0.96,0.97,0.98,0.99}, ytick={0.55,0.60,0.65,0.70,0.75},
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[only marks, mark=*, mark size=2.2pt, color=blue!60!black] coordinates {
+  (0.9914,0.5805) (0.9895,0.6230) (0.9767,0.5902) (0.9760,0.7310)
+  (0.9730,0.7136) (0.9810,0.6746) (0.9575,0.7491)};
+\node[anchor=east, font=\scriptsize] at (axis cs:0.9908,0.5805) {Baseline};
+\node[anchor=east, font=\scriptsize] at (axis cs:0.9889,0.6230) {AutoML};
+\node[anchor=west, font=\scriptsize] at (axis cs:0.9773,0.5902) {SVM};
+\node[anchor=south, font=\scriptsize] at (axis cs:0.9760,0.7340) {Boosting};
+\node[anchor=north, font=\scriptsize] at (axis cs:0.9730,0.7106) {Random forest};
+\node[anchor=west, font=\scriptsize] at (axis cs:0.9816,0.6746) {Soft vote};
+\node[anchor=west, font=\scriptsize] at (axis cs:0.9581,0.7491) {fastText};
+\end{axis}
+\end{tikzpicture}
+\caption{Hold-out F1 against recall on the most recent phishing corpus, for the seven models. Spearman $\rho=-0.86$.}\label{fig:inverse}
+\end{figure}
+
+\textbf{Comparison with the literature.} Published results on this dataset report F1 $\approx$ 0.99 on random splits, with linear models \cite{alsubaiey2024} or a fine-tuned DistilBERT \cite{ahmed2026}; our baseline reaches the same level after de-duplication, and none of our richer models improves on it, so this score is saturated. Bhuiyan \& Bhuiyan \cite{bhuiyan2026} evaluate TF-IDF + logistic regression leave-one-corpus-out and conclude that phishing detectors are fragile. We reproduce this fragility: every model loses 0.15--0.32 F1 points between the hold-out and its worst unseen source. Against their per-source F1 (CEAS\_08 0.899, Enron 0.820, Ling 0.837, SpamAssassin 0.843), our best week-3 models are higher on CEAS\_08 (0.945), Enron (0.833) and Ling (0.867) but lower on SpamAssassin (0.823). The protocols differ (they keep duplicates and a 5,000-word vocabulary, and give no intervals), so differences of 0.01--0.03 should not be over-interpreted. Their study excludes Nazario and Nigerian\_Fraud from held-out testing; our recall results on Nazario are, to our knowledge, not reported in these works.
+
+%=====================================================================
+\section{Conclusion and next steps}
+Week 3 tested whether richer models reduce the drop on an unseen source. The answer is: partly. No week-3 model matches the baseline in-distribution, but the SVM raises the worst-case LOSO F1 from 0.795 to 0.823, and the tree models and fastText raise recall on recent phishing from 0.58 to 0.71--0.75, beyond statistical noise. The choice of model therefore depends on where it is deployed: the baseline for mail similar to the training sources, a smoother model when new kinds of phishing are expected.
+
+The main lesson is methodological. On this dataset, the hold-out score is not only optimistic, it ranks models almost in the opposite order to their ability to detect recent phishing. A detector should therefore be selected on unseen sources, not on a random split, and a reported F1 of 0.99 on this benchmark should be read as a warning rather than as a proof of quality.
+
+\textbf{Planned for week 4.}
+\begin{itemize}
+\item Test the inverse relation directly: vary the regularisation of a single model and measure hold-out F1 and Nazario recall together.
+\item Tune $\gamma$ of the SVM and the number of epochs of fastText with nested selection.
+\item Replace equal weights by a weighted vote or stacking (meta-model trained on out-of-fold predictions).
+\item Save LOSO predictions per e-mail so that LOSO comparisons can be paired, and commit the split identifiers (AI\_AUDIT \#20--\#22).
+\item Break near-ties of the one-standard-error rule with a tolerance, so that the choice of $C$ no longer depends on the machine (AI\_AUDIT \#8).
+\end{itemize}
+
+%=====================================================================
+\section*{AI usage}
+We used Claude (Anthropic) and Gemini (Google) as allowed by the course policy, for boilerplate code, drafts of the week-3 scripts and of this report's text, and literature search. The critical prompts are in \path{ai-governance/PROMPT_LOG.md}, and \path{ai-governance/AI_AUDIT.md} lists 23 errors we found in AI-generated code and text with their fix. In week 3 this included a Gemini draft of the limitation and learning-plan sections that contained false statements about our own code (\#23), and a one-standard-error choice of $C$ that changes from one machine to another (\#8). Every number in this report was re-checked against the result files in \texttt{reports/tables/}, which are regenerated by \texttt{run\_all.sh}.
+
+\begin{thebibliography}{99}\small
+\bibitem{bhuiyan2026} I.~Bhuiyan and T.~Bhuiyan. The fragility of phishing detection models: evidence from cross-corpus transfer, prevalence shift, artifact learning, and evasion risk. \emph{Big Data and Cognitive Computing}, 10(7):211, 2026. doi:10.3390/bdcc10070211.
+\bibitem{alsubaiey2024} A.~Al-Subaiey, M.~Al-Thani, N.~A.~Alam, K.~F.~Antora, A.~Khandakar, S.~M.~A.~U.~Zaman. Novel interpretable and robust web-based AI platform for phishing email detection. \emph{Computers and Electrical Engineering}, 2024. arXiv:2405.11619.
+\bibitem{ahmed2026} T.~Ahmed and S.~Pourmoafi. Adversarial robustness of phishing email detection: a comparative study of TF-IDF + logistic regression and fine-tuned DistilBERT. arXiv:2607.18429, 2026.
+\bibitem{joulin2017} A.~Joulin, E.~Grave, P.~Bojanowski, T.~Mikolov. Bag of tricks for efficient text classification. \emph{Proceedings of the 15th Conference of the European Chapter of the ACL (EACL), Vol.~2: Short Papers}, 427--431, 2017.
+\bibitem{bojanowski2017} P.~Bojanowski, E.~Grave, A.~Joulin, T.~Mikolov. Enriching word vectors with subword information. \emph{Transactions of the Association for Computational Linguistics}, 5:135--146, 2017.
+\end{thebibliography}
+
+\end{document}
