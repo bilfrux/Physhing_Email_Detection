@@ -35,7 +35,10 @@ Numbers regenerated with `run_all.sh` in the pinned environment; 95 % confidence
 | fastText with subwords (out of the course) | 0.958 | 4.32 % | 0.633 | 0.749 |
 
 No model dominates: the baseline stays best in-distribution, the SVM degrades least on the worst unseen
-source, and the tree ensembles and fastText detect more of the most recent phishing (Nazario). Week-3 SVM
+source, and the tree ensembles and fastText detect more of the most recent phishing (Nazario). On the
+hold-out, every week-3 model is significantly worse than the baseline (exact McNemar, Holm-corrected
+p < 0.001; `significance_holdout.csv`); on Nazario the recall gains of boosting, random forest and fastText
+are well outside the 95 % Wilson intervals (`significance_loso.csv`). Week-3 SVM
 numbers were obtained with γ fixed at 1/k; `11` now also tunes γ (planned run, week 4). Sources:
 `reports/tables/advanced_*.csv`, `ensemble_results.csv`, `fasttext_results.csv`.
 
@@ -69,6 +72,7 @@ cd reports/latex && tectonic rapport.tex   # or latexmk -pdf rapport.tex
 | `11_advanced_models.py {hgb,rf,svm_rbf}` | 3.2 advanced course algorithms | TF-IDF + TruncatedSVD, then boosting / random forest / RBF-SVM; nested selection in LOSO; `advanced_*.csv`, Fig. 9 |
 | `12_ensemble.py` | 3.5 ensemble learning | soft vote of three models with different inputs, each member also scored alone; `ensemble_results.csv` |
 | `13_fasttext.py` | 3.6–3.8 out-of-course model | fastText with subwords (Joulin et al. 2017; Bojanowski et al. 2017); `fasttext_results.csv` |
+| `14_significance.py` | 3.4 analysis | bootstrap CIs and exact McNemar tests (Holm) of every week-3 model vs the baseline on the hold-out, Wilson CIs in LOSO; `significance_*.csv` |
 
 ## Layout
 

@@ -30,3 +30,4 @@ python scripts/11_advanced_models.py rf       # random forest on TF-IDF + SVD
 python scripts/11_advanced_models.py svm_rbf  # RBF-kernel SVM (Nystroem) on TF-IDF + SVD
 python scripts/12_ensemble.py           # soft vote of three different models (~9 min)
 python scripts/13_fasttext.py           # out-of-course model, needs fasttext (~9 min)
+python scripts/14_significance.py       # CIs and McNemar vs baseline from saved predictions (needs 04, 05c, 11-13; seconds)
