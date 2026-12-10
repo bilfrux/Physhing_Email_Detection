@@ -157,7 +157,7 @@ if has_automl:
         "nTrials": len(trials), "nComplete": completed.sum(), "nPruned": (trials.state == "PRUNED").sum(),
         "bestFamily": NAMES[p["model"]], "bestCV": f"{automl['cv_f1']:.4f}", "bestTrial": automl["trial"]}))
 
-# --- numbers quoted in the text of main.tex / automl_discussion.tex
+# --- numbers quoted in the text of the reports (week2_report_full.tex, week2_automl_discussion.tex, week4_final_report.tex)
 binary = [B_LOSO[s] for s in cfg.BINARY_SOURCES]
 curve = load("baseline_validation_curve.csv")
 sota = cfg.SOTA_LOCO

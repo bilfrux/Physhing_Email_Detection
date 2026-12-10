@@ -5,9 +5,6 @@ The owner can explain every function, hyper-parameter and library call of their 
 defence, and authors at least one entry in `PROMPT_LOG.md` **and** one in `AI_AUDIT.md` about it.
 Reviewers re-run the module's checks (see *Evidence* in `AI_AUDIT.md`) before each milestone.
 
-> TODO (team): confirm the owner of each module and fill in the "Main contributions" column with
-> what each person actually did. Do not leave a module without an owner.
-
 | Module | Owner | Reviewer | Files | Main contributions (week 2) |
 |---|---|---|---|---|
 | **M1. Data audit & preprocessing** | Imene | Ambroise, Dylan, Florian | `scripts/01_audit_and_build.py`, `src/phish/data.py`, `src/phish/text.py`, `data_profiler.py` | Per-source loading, missingness, class balance, exact + near-duplicate removal (MinHash-LSH), text cleaning and masking, EDA figures 1–4 |
@@ -15,7 +12,7 @@ Reviewers re-run the module's checks (see *Evidence* in `AI_AUDIT.md`) before ea
 | **M3. Baseline, metrics & benchmark** | Imene and Ambroise | Dylan, Florian| `scripts/04_baseline.py`, `scripts/06_summary_figures.py`, `scripts/08_uncertainty.py`, `src/phish/metrics.py`, `metrics_evaluation.py`, `demo_metrics.py` | TF-IDF + LR baseline, C selection (1-SE rule), calibration, LOSO, comparison with Bhuiyan & Bhuiyan (2026), confidence intervals |
 | **M4. AutoML v0.1** | Imene and Florian | Dylan, Ambroise | `scripts/05_automl_v01.py`, `scripts/05b_recover_best.py`, `scripts/05c_eval_best.py`, `src/phish/features.py` | Optuna search space and objective, recovery of the stopped search, hold-out + LOSO of the best configuration |
 
-**Shared:** report (`reports/latex/main.tex`, `scripts/07_latex_tables.py`), `run_all.sh`,
+**Shared:** reports (`reports/latex/week2_report_full.tex`, `week3_report.pdf`, `week4_final_report.tex`, `scripts/07_latex_tables.py`), `run_all.sh`,
 `requirements.txt`, governance files. Each section of the report is written by the owner of the
 corresponding module.
 
@@ -24,6 +21,6 @@ corresponding module.
 | Member | Module owned | Module reviewed | PROMPT_LOG entries | AI_AUDIT entries |
 |---|---|---|---|---|
 | Imene Khelil | M1, M2, M3, M4 |  | I-1, I-2 | #1–#5, #9-#11 |
-| Florian | M4; week 3: advanced models (`scripts/11_advanced_models.py`), ensemble (`scripts/12_ensemble.py`), out-of-course model (`scripts/13_fasttext.py`) | M1, M2, M3 | F-1, F-2, F-3, F-4 | #6, #7, #8 |
+| Florian | M4; week 3: advanced models (`scripts/11_advanced_models.py`), ensemble (`scripts/12_ensemble.py`), out-of-course model (`scripts/13_fasttext.py`); week 4: operating point (`scripts/15_operating_point.py`), feature selection (`scripts/16_feature_selection.py`), final report section 9 and slides | M1, M2, M3 | F-1, F-2, F-3, F-4, F-5 | #6, #7, #8 |
 | Ambroise | M3 | M1, M2, M4 | A-1, A-2 | #14–#16 |
 | Dylan | M2 | M1, M3, M4 | D-1, D-2, D-3, D-4 | #12, #13 |

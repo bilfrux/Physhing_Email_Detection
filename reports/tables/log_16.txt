@@ -1,0 +1,96 @@
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=0.5: 595 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=1: 883 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=2: 1339 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=4: 1884 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=8: 2313 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=16: 2666 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+L1 C=32: 2824 non-zero weights
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+hold-out done (14 s)
+chi2_malicious : 2004, investment, listmaster, kindly, livefilestore, fraction, meds, paliourg, jose, lo, investing, wearplaces, intimate, vi, ecard, lowest, xent, oo, thousand, cy, ion, placefall, corel, stud, ng, milddear, casino, medications, gains, quality
+chi2_legit : enron, forwarded, wrote, uai, opensuse, newsisfree, kaminski, louise, nz, vince, edu, 2007, tony, 713, discuss, 2008, techtarget, daren, fork, linguistics, rant, writes, cnet, perl, rpm, mmbtu, sally, farmer, blog, thanks
+l1_malicious : your, investment, 2004, 2005, you, sightings, dollars, meds, our, bank, jose, remove, inches, monkey, guaranteed, site, quality, viagra, kindly, men, love, life, money, statements, livefilestore, oo, http, ge, funds, ment
+l1_legit : enron, wrote, uai, opensuse, vince, louise, tony, 2008, university, nz, perl, thanks, rant, edu, fork, 713, forwarded, python, 2007, linguistics, daren, 2001, the, astrology, tjm, cnet, doc, techtarget, supplied, language
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO CEAS_08 done (21 s)
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO Enron done (28 s)
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO Ling done (36 s)
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO Nazario done (45 s)
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO Nigerian_Fraud done (53 s)
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/Users/f8114/Florian_Travail/ESILV/A4/Machine_Learning/Project/Physhing_Email_Detection/.venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1407: UserWarning: Inconsistent values: penalty=l1 with l1_ratio=0.0. penalty is deprecated. Please use l1_ratio only.
+  warnings.warn(
+LOSO SpamAssasin done (61 s)
+                setting          model  n_terms    recall      f1     fpr
+0               holdout  baseline_full    87931  0.992000  0.9914  0.0084
+1               holdout      chi2_1000     1000  0.979800  0.9755  0.0263
+2               holdout       l1_lasso      883  0.986000  0.9795  0.0247
+3          loso_CEAS_08  baseline_full    71878  0.983900  0.9340  0.1193
+4          loso_CEAS_08      chi2_1000     1000  0.970000  0.9193  0.1362
+5          loso_CEAS_08       l1_lasso      628  0.980100  0.9197  0.1470
+6            loso_Enron  baseline_full    70430  0.910100  0.8300  0.2397
+7            loso_Enron      chi2_1000     1000  0.906900  0.7962  0.3145
+8            loso_Enron       l1_lasso      560  0.895100  0.7834  0.3305
+9             loso_Ling  baseline_full    94538  0.908000  0.8200  0.0561
+10            loso_Ling      chi2_1000     1000  0.889200  0.7349  0.0971
+11            loso_Ling       l1_lasso      957  0.877400  0.7631  0.0772
+12         loso_Nazario  baseline_full   100000  0.579791     NaN     NaN
+13         loso_Nazario      chi2_1000     1000  0.663415     NaN     NaN
+14         loso_Nazario       l1_lasso      975  0.619512     NaN     NaN
+15  loso_Nigerian_Fraud  baseline_full    98954  0.991278     NaN     NaN
+16  loso_Nigerian_Fraud      chi2_1000     1000  0.976868     NaN     NaN
+17  loso_Nigerian_Fraud       l1_lasso     1007  0.988244     NaN     NaN
+18     loso_SpamAssasin  baseline_full    95802  0.973100  0.7947  0.1231
+19     loso_SpamAssasin      chi2_1000     1000  0.894400  0.7153  0.1568
+20     loso_SpamAssasin       l1_lasso      949  0.940500  0.7402  0.1553

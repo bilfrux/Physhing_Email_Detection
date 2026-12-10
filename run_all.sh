@@ -31,3 +31,7 @@ python scripts/11_advanced_models.py svm_rbf  # RBF-kernel SVM (Nystroem) on TF-
 python scripts/12_ensemble.py           # soft vote of three different models (~9 min)
 python scripts/13_fasttext.py           # out-of-course model, needs fasttext (~9 min)
 python scripts/14_significance.py       # CIs and McNemar vs baseline from saved predictions (needs 04, 05c, 11-13; seconds)
+
+# Week 4 (baseline only, ~5 min in total on an 8 GB laptop)
+python scripts/15_operating_point.py     # threshold for a 1% FPR budget, hold-out and LOSO; saves LOSO scores
+python scripts/16_feature_selection.py   # chi2 top-1000 and L1 (<= 1000 words) vs full vocabulary

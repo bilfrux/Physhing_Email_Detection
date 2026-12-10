@@ -257,6 +257,38 @@ the TF-IDF settings already used in 11 (words) and in the AutoML char option (ch
 
 ---
 
+### F-5: week 4, operating point at a fixed FPR and 1,000-word vocabulary
+**Author:** Florian · **Date:** 2026-12-10 · **Module:** week 4 (spec objectives 4 and 5, final report, slides)
+
+**Prompts (Claude Code, in French):** *"il reste quoi a faire avant la fin du projet ?"*, then *"je vais pas
+avoir beaucoup de temps pour rebosser sur le projet donc je veux juste faire la week 4, faire les modifs
+rapides si y'en a et etre pret pour ma presentation qui est demain"*. These prompts are **under-specified**
+(no model, metric or leakage constraint named). The constraints were therefore taken from our own documents,
+which the AI read first: the specification (objective 4: at most 1,000 words with at most 1 F1 point lost;
+objective 5: threshold for FPR ≤ 1 %), the "Planned for week 4" list of the week-3 report, and the protocol
+of `src/phish` (frozen split, `loso_folds`, `full_report`).
+
+**AI output:** `scripts/15_operating_point.py`, `scripts/16_feature_selection.py`, Section "Week 4" and the
+conclusion of `reports/latex/week4_final_report.tex`, the slides.
+
+**Design choices to defend (checked against leakage):**
+* the threshold is the (1 − f) quantile of the scores of legitimate mail on **out-of-fold** predictions of
+  the training data (5 grouped folds for the hold-out, 3 in each LOSO fold), never on the test set or the
+  held-out source;
+* χ² selection is fitted inside each training fold (TF-IDF refitted per fold); the Lasso C is the largest
+  grid value with ≤ 1,000 non-zero weights **on the training split only**, then reused in LOSO
+  (560–1,007 words depending on the fold);
+* the comparison with the week-3 models at equal FPR is approximate: their LOSO scores were not saved,
+  so only the baseline is re-thresholded.
+
+**What we verified:** both scripts ran on the full data (15: 3 min; 16: 2 min, 8 GB laptop);
+hold-out at the 1 % budget gives FPR 0.75 % and recall 0.990; every number of the week-4 section and
+slides was compared with `operating_point.csv` and `feature_selection.csv`. The result **contradicts our
+week-3 interpretation** (Nazario gains of smoother models): at equal hold-out FPR the baseline recalls as
+much of Nazario. *To do by the team before the defence:* re-read both scripts line by line.
+
+---
+
 ## Ambroise
 
 ### A-1: visualisation data for model selection
@@ -467,7 +499,7 @@ If I had to pick one path: force char n-grams on, add the normalization and stru
 | `src/phish/text.py` masking prototype (AI_AUDIT #9, not applied) | proposed v0.2 masking | per-source parity measurements |
 | `scripts/09_sensitivity_checks.py` (2026-11-22) | nested-C LOSO, non-ASCII and cross-source checks (AI_AUDIT #10 and null results) | numbers read and compared with `baseline_results.json` |
 | `scripts/07_latex_tables.py` text macros, report and README rewording (2026-11-22) | every number of the prose generated from result files (AI_AUDIT #12) | static check: all 51 macros defined; sentences re-read against the tables |
-| `reports/latex/main.tex`, `automl_discussion.tex` (2026-11-22) | report shortened (~20 %) and rewritten in plainer English; content, tables, figures and numbers unchanged | labels, references, citations and macros checked; every sentence re-read by the team before submission |
+| `reports/latex/main.tex`, `automl_discussion.tex` (2026-11-22; renamed `week2_report_full.tex`, `week2_automl_discussion.tex` in week 4) | report shortened (~20 %) and rewritten in plainer English; content, tables, figures and numbers unchanged | labels, references, citations and macros checked; every sentence re-read by the team before submission |
 | `demo_metrics.py` (2026-11-22) | frozen split, no synthetic fallback, fake attack removed (AI_AUDIT #11) | old and new versions run side by side |
 | Week-3 report text (2026-11-29) | fact-check of the Gemini draft (list of false claims with the file or table that disproves each, AI_AUDIT #23); draft of the step-3 sections (limitation, advanced models, plan corrections, analysis, ensemble, fastText and references, comparison table) | text re-read and rewritten by Florian; every number re-checked against `baseline_results.json`, `automl_best_results.json`, `advanced_holdout.csv`, `advanced_loso.csv`, `ensemble_results.csv`, `fasttext_results.csv`; both references checked |
 | `scripts/14_significance.py` (2026-11-29) | bootstrap CIs, McNemar with Holm correction and Wilson CIs from the saved predictions (no refit) | script asserts that recomputed F1/FPR equal the saved results for all 7 models; Holm step checked on a textbook example |

@@ -9,7 +9,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 D="$TMP/$NAME"
 mkdir -p "$D/report" "$D/ai_governance" "$D/data" "$D/reports"
 
-cp reports/latex/rapport.pdf "$D/report/Report_Group_${G}.pdf"
+cp reports/latex/week4_final_report.pdf "$D/report/Report_Group_${G}.pdf"
 cp ai-governance/*.md "$D/ai_governance/"
 cp ai-governance/*.md "$D/"   # the brief also shows them at the root
 cp requirements.txt README.md run_all.sh LICENSE *.py "$D/"

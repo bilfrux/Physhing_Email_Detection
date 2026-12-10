@@ -3,11 +3,15 @@
 ESILV Machine Learning 2026 project (major OCC). Team: Imene Khelil, Florian, Ambroise, Dylan.
 
 **Week 2 deliverable:** raw-data audit, learning/testing plan, baseline, state-of-the-art benchmark,
-AutoML v0.1. Report: `reports/latex/rapport.pdf` (short version, the one we submit) and `reports/latex/main.pdf` (long version with every table).
+AutoML v0.1. Report: `reports/latex/week2_report_short.pdf` (short version, the one we submitted) and `reports/latex/week2_report_full.pdf` (long version with every table).
 
 **Week 3 deliverable (step 3):** advanced versions of course algorithms (`11`), ensemble learning (`12`),
 an out-of-course model, fastText (`13`), all evaluated on the frozen hold-out and in leave-one-source-out
-and compared with the baseline (results below).
+and compared with the baseline (results below). Report: `reports/latex/week3_report.pdf`.
+
+**Week 4 (final):** decision threshold for a 1 % false-positive budget (`15`), vocabulary reduced to
+1,000 words (`16`). Final report: `reports/latex/week4_final_report.pdf`; it
+retraces weeks 1-4 and is the one document to read first.
 
 ## Key results (Week 2)
 
@@ -47,13 +51,28 @@ numbers were obtained with γ fixed at 1/k; `11` now also tunes γ (planned run,
 * 13.5 % of the e-mails are exact or near-duplicates (one 2008 fake-CNN malware campaign = 3,919 copies).
 * Our LOSO numbers reproduce Bhuiyan & Bhuiyan (2026, *BDCC* 10(7):211) to within 0.05 F1 (FPR within 1.3 points).
 
+## Key results (Week 4)
+
+| Baseline TF-IDF + LR | Hold-out | Unseen source (LOSO) |
+|---|---|---|
+| Threshold set for FPR ≤ 1 % on out-of-fold training scores | FPR 0.75 %, recall 0.990 | FPR 4.8–32.0 % (CEAS_08 10.5, Enron 32.0, Ling 4.8, SpamAssassin 10.9); Nazario recall 0.568 |
+| χ² top 1,000 words | F1 0.976, FPR 2.63 % | worst F1 0.715, Nazario 0.663 |
+| L1 logistic regression (883 words) | F1 0.980, FPR 2.47 % | worst F1 0.740, Nazario 0.620 |
+
+* A false-positive budget set on the training corpora does not transfer: 5 to 32 times the budget on an unseen source.
+* At equal hold-out FPR (threshold moved to 1.7 % / 4.4 %), the baseline recalls 0.700 / 0.847 of Nazario, as much as
+  boosting and more than the vote (0.675) or fastText (0.749): the week-3 gain on recent phishing is mostly a more
+  permissive operating point.
+* The 1-point F1 objective for 1,000 words is narrowly missed (−1.2 / −1.6); many selected words are corpus
+  fingerprints (enron, kaminski, 713, jose, monkey, years). Sources: `operating_point.csv`, `feature_selection*.csv`.
+
 ## Reproduce
 
 ```bash
 python3.13 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 # put the six raw CSVs in data/raw/ (see data/README.md)
 PATH="$PWD/.venv/bin:$PATH" bash run_all.sh   # ~1 h 30 for weeks 1-2, plus several hours for week 3 (mostly 11)
-cd reports/latex && tectonic rapport.tex   # or latexmk -pdf rapport.tex
+cd reports/latex && tectonic week4_final_report.tex   # or latexmk -pdf week4_final_report.tex
 ```
 
 | Script | Guideline step | Output |
@@ -72,6 +91,8 @@ cd reports/latex && tectonic rapport.tex   # or latexmk -pdf rapport.tex
 | `11_advanced_models.py {hgb,rf,svm_rbf}` | 3.2 advanced course algorithms | TF-IDF + TruncatedSVD, then boosting / random forest / RBF-SVM; nested selection in LOSO; `advanced_*.csv`, Fig. 9 |
 | `12_ensemble.py` | 3.5 ensemble learning | soft vote of three models with different inputs, each member also scored alone; `ensemble_results.csv` |
 | `13_fasttext.py` | 3.6–3.8 out-of-course model | fastText with subwords (Joulin et al. 2017; Bojanowski et al. 2017); `fasttext_results.csv` |
+| `15_operating_point.py` | week 4, spec objective 5 | threshold for a target FPR from out-of-fold training scores, hold-out + LOSO; `operating_point.csv`, per-e-mail LOSO scores |
+| `16_feature_selection.py` | week 4, spec objective 4 | χ² top-1000 and L1 (≤ 1,000 words) vs full vocabulary, hold-out + LOSO, selected words; `feature_selection*.csv` |
 | `14_significance.py` | 3.4 analysis | bootstrap CIs and exact McNemar tests (Holm) of every week-3 model vs the baseline on the hold-out, Wilson CIs in LOSO; `significance_*.csv` |
 
 ## Layout

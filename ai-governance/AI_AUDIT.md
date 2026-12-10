@@ -5,8 +5,6 @@ literature search. Every item below is a case where the AI-generated logic was *
 how we caught it (with evidence), and the version that fixed it. Every number here can be regenerated
 with `run_all.sh`.
 
-> TODO (team): each member re-reads one item and re-runs the check that proves it (see *Evidence*)
-
 ---
 
 ## 1. Masking regex silently missed every URL in Enron and Ling → a *new* source shortcut
@@ -140,7 +138,7 @@ with `run_all.sh`.
 |---|---|
 | **AI output** | Report prose and README drafted with numbers typed in (`0.9 %`, `5–23 %`, `59 %`, `FPR within 1.1 points`, `0.65 % vs 0.93 %`…), although `07_latex_tables.py` claims that "no number is typed by hand". |
 | **Flaw** | After re-running the pipeline in the pinned environment (#8), several statements no longer matched the tables: Nazario recall 58 % (not 59 %), LOSO FPR 5.6–24.0 %, FPR gap to the paper 1.3 points (the claim "within 1.1 points" became **false**). The AutoML discussion also said "worse on **three** of the four binary sources" and then listed an F1 drop on **all four**. It also claimed that AutoML "trades recall for fewer false positives", but the paired bootstrap shows the FPR gain is not significant (p = 0.17). |
-| **How we caught it** | `git diff` of the regenerated tables, then a sentence-by-sentence check of every number in `main.tex`, `automl_discussion.tex` and `README.md`. |
+| **How we caught it** | `git diff` of the regenerated tables, then a sentence-by-sentence check of every number in `main.tex`, `automl_discussion.tex` (now `week2_report_full.tex`, `week2_automl_discussion.tex`) and `README.md`. |
 | **Fix** | `07_latex_tables.py` now writes every **model-result** number quoted in the prose as a LaTeX macro (`tables/val_text.tex`) and the text uses them (the data-audit counts, which only change if the data changes, stay typed and were re-checked against the audit tables); the contradiction and the FPR claim were rewritten from the macros and the confidence intervals. |
 
 ## 13. Feature selection from raw text and unknown words being dropped
@@ -231,7 +229,7 @@ with `run_all.sh`.
 |---|---|
 | **AI output** | `char_wb` 3–5-gram TF-IDF (`max_features` is applied only after the full vocabulary is counted), a cache of up to 9 feature matrices and `Parallel(n_jobs=2)` in `05_automl_v01.py`, 7 full refits in `05c_eval_best.py`. |
 | **Flaw** | The pipeline cannot be reproduced on a standard laptop, which breaks the reproducibility requirement. |
-| **How we caught it** | A teammate could not run `run_all.sh` on their laptop (the process was killed / the machine froze). The steps that build character n-gram TF-IDF matrices repeatedly and refit in parallel (05, 05b, 05c) are the memory-heavy ones; peak memory measured with `/usr/bin/time -l`: [to fill]. |
+| **How we caught it** | A teammate could not run `run_all.sh` on their laptop (the process was killed / the machine froze). The steps that build character n-gram TF-IDF matrices repeatedly and refit in parallel (05, 05b, 05c) are the memory-heavy ones; peak memory measured with `/usr/bin/time -l` on 2026-12-10 (MacBook, 8 GB RAM, pinned `.venv`, run in an isolated copy so no committed file was overwritten): `05b_recover_best.py` 229 s, max RSS 1.18 GB, peak memory footprint 1.79 GB; `05c_eval_best.py` 1,338 s, max RSS 2.60 GB, peak memory footprint 5.11 GB, i.e. above the free RAM of an 8 GB laptop, so macOS compresses and swaps memory. Both re-runs reproduce the committed `automl_best_config.json` and `automl_best_results.json` exactly. `05_automl_v01.py` (the full search, several hours) was not re-measured; `run_all.sh` does not run it. |
 | **Cause** | Written and run on a machine with more RAM; the prompt gave no memory budget; `max_features` was taken as a memory limit, which it is not. |
 | **Fix (planned, week 4)** | `n_jobs=1` by default, smaller cache, memory freed between LOSO folds, minimum RAM documented; results must stay identical to 4 decimals. |
 | **Lesson** | State the target hardware in the prompt and measure peak memory, not only run time. |
