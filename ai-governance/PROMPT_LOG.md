@@ -268,8 +268,10 @@ which the AI read first: the specification (objective 4: at most 1,000 words wit
 objective 5: threshold for FPR ≤ 1 %), the "Planned for week 4" list of the week-3 report, and the protocol
 of `src/phish` (frozen split, `loso_folds`, `full_report`).
 
-**AI output:** `scripts/15_operating_point.py`, `scripts/16_feature_selection.py`, Section "Week 4" and the
-conclusion of `reports/latex/week4_final_report.tex`, the slides.
+**AI output:** `scripts/15_operating_point.py`, `scripts/16_feature_selection.py`, the slides, and
+`reports/latex/week4_final_report.tex`: first a week-4 section and conclusion added to the week-3 report,
+then (2026-12-10) the whole report rewritten to retrace weeks 1-4 from the weekly reports, and a
+consistency audit of the repository (README, governance files, spec vs delivered work).
 
 **Design choices to defend (checked against leakage):**
 * the threshold is the (1 − f) quantile of the scores of legitimate mail on **out-of-fold** predictions of

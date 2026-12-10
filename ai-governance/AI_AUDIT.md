@@ -220,7 +220,7 @@ with `run_all.sh`.
 | **Flaw** | The split is not frozen: `run_all.sh` recomputes it, so it only stays identical if the corpus is byte-identical (datasketch version, CSV order). Because the alignment is positional, a regenerated `corpus.parquet` with an old `split.csv` gives a wrong split with no error. With four members comparing models "on the same test set", this is a silent risk. |
 | **How we caught it** | The README says the split is frozen in `data/processed/split.csv`, but `git ls-files data/` does not list it: the folder is in `.gitignore`, so every `run_all.sh` rebuilds the split. Reading `load_split()` then showed that the split is applied by row position (`df[split == "train"]`), with no key and no check. |
 | **Cause** | Documentation written from intent and never checked against the repository; no id-based join. |
-| **Fix (planned, week 4)** | Split ids committed outside the ignored folder; join on `(source, row_in_source)` with asserts on counts (57,108 / 14,278). |
+| **Fix (planned, not applied)** | Split ids committed outside the ignored folder; join on `(source, row_in_source)` with asserts on counts (57,108 / 14,278). Not done in week 4, which was spent on objectives 4 and 5: the split is still rebuilt by `02_split.py` and applied by position. |
 | **Lesson** | Every "frozen" artefact must be versioned and verified by an assert, not by convention. |
 
 ## 21. Memory: character n-gram vocabularies built repeatedly and in parallel → crash on a team laptop
@@ -231,7 +231,7 @@ with `run_all.sh`.
 | **Flaw** | The pipeline cannot be reproduced on a standard laptop, which breaks the reproducibility requirement. |
 | **How we caught it** | A teammate could not run `run_all.sh` on their laptop (the process was killed / the machine froze). The steps that build character n-gram TF-IDF matrices repeatedly and refit in parallel (05, 05b, 05c) are the memory-heavy ones; peak memory measured with `/usr/bin/time -l` on 2026-12-10 (MacBook, 8 GB RAM, pinned `.venv`, run in an isolated copy so no committed file was overwritten): `05b_recover_best.py` 229 s, max RSS 1.18 GB, peak memory footprint 1.79 GB; `05c_eval_best.py` 1,338 s, max RSS 2.60 GB, peak memory footprint 5.11 GB, i.e. above the free RAM of an 8 GB laptop, so macOS compresses and swaps memory. Both re-runs reproduce the committed `automl_best_config.json` and `automl_best_results.json` exactly. `05_automl_v01.py` (the full search, several hours) was not re-measured; `run_all.sh` does not run it. |
 | **Cause** | Written and run on a machine with more RAM; the prompt gave no memory budget; `max_features` was taken as a memory limit, which it is not. |
-| **Fix (planned, week 4)** | `n_jobs=1` by default, smaller cache, memory freed between LOSO folds, minimum RAM documented; results must stay identical to 4 decimals. |
+| **Fix (planned, not applied)** | `n_jobs=1` by default, smaller cache, memory freed between LOSO folds, minimum RAM documented; results must stay identical to 4 decimals. Not done in week 4: `05_automl_v01.py:127` still uses `n_jobs=2`; the peak memory measured above (5.1 GB for `05c`) is the documented requirement for now. |
 | **Lesson** | State the target hardware in the prompt and measure peak memory, not only run time. |
 
 ## 22. `08_uncertainty.py`: decision threshold from a hard-coded model list, counts from rounded metrics
@@ -242,7 +242,7 @@ with `run_all.sh`.
 | **Flaw** | If a new family (e.g. RF or HGB from step 3) becomes the best model, the threshold can be wrong silently. For CEAS_08 (15,660 positives) the rounding error is up to ±0.8, so a count can be off by one. Numerically negligible today, structurally fragile. |
 | **How we caught it** | While preparing step 3 (new model families such as RF and HGB will join the comparison), we checked how `08` turns scores into predictions: the threshold depends on a hard-coded list of model names, so a new best family would get a wrong threshold with no error. The same review showed that LOSO counts are rebuilt from recall rounded to 4 decimals instead of being saved. |
 | **Cause** | The script was written afterwards, around the outputs that already existed, instead of saving what it needs. |
-| **Fix (planned, week 4)** | `04` and `05c` save binary predictions and confusion counts; `08` reads them. |
+| **Fix (partly applied)** | Planned: `04` and `05c` save binary predictions and confusion counts; `08` reads them. Done: `04` and `05c` save their test scores (`pred_*_test.parquet`), which `08` and `14` read. Not done: the threshold still comes from the model list (`08_uncertainty.py:39`). |
 
 ## 23. Week-3 report draft: Gemini text with factual errors about our own code
 
@@ -252,5 +252,5 @@ with `run_all.sh`.
 | **Flaw** | "5 style statistics (uppercase ratio, spaced punctuation…)": `EmailStats` has **8** features and explicitly **excludes** case and punctuation spacing as source artefacts; the 5 statistics are those of the shortcut test (`03`). "L1 penalties": none in the search space. "Script 09 not included": it exists. Cross-source dedup called "leakage": it prevents leakage; the effect is a composition bias (402 SpamAssassin and 121 Nigerian_Fraud mails). The 20k-character cap is presented as major, but it affects 0.09–1.05 % of mails. Google's points ("opaque", "can't be customised") describe a cloud AutoML product, not our Optuna search with its full trial log. AI text was pasted verbatim into the draft. |
 | **How we caught it** | Each claim of the draft was checked against the code and the result tables: `features.py:35` lists 8 hand-made features (not 5) and its docstring excludes case and punctuation spacing; no L1 penalty appears in the models or the search space (`features.py:73-87`, `110-135`); `scripts/09_sensitivity_checks.py` exists; `check_cross_source_dedup.csv` shows a composition shift, not mails on both sides of a split; `audit_style_artifacts.csv` shows 0.09–1.05 % of mails truncated per source. |
 | **Cause** | Gemini saw only part of the files and merged two different feature sets; a generic product page was used as if it described our system. |
-| **Fix (week-3 report, to check before submission)** | Each false claim corrected by the team against the cited file; Gemini's brainstorm and the Google AutoML section removed from the draft. |
+| **Fix (applied in the week-3 report)** | Each false claim corrected by the team against the cited file; Gemini's brainstorm and the Google AutoML section removed from the draft. A search of `reports/latex/week3_report.tex` on 2026-12-10 finds none of the false claims listed above. |
 | **Lesson** | No AI sentence about our code enters the report without a file:line check. |

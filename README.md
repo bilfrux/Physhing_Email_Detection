@@ -1,6 +1,6 @@
 # Phish or Not? Does a phishing e-mail detector generalise to unseen e-mail sources?
 
-ESILV Machine Learning 2026 project (major OCC). Team: Imene Khelil, Florian, Ambroise, Dylan.
+ESILV Machine Learning 2026 project (major OCC). Team: Imene Khelil, Florian Gallot, Ambroise Récopé de Tilly-Blaru, Dylan Huang.
 
 **Week 2 deliverable:** raw-data audit, learning/testing plan, baseline, state-of-the-art benchmark,
 AutoML v0.1. Report: `reports/latex/week2_report_short.pdf` (short version, the one we submitted) and `reports/latex/week2_report_full.pdf` (long version with every table).
@@ -36,14 +36,15 @@ Numbers regenerated with `run_all.sh` in the pinned environment; 95 % confidence
 | Gradient boosting on TF-IDF + SVD | 0.976 | 2.45 % | 0.776 | 0.731 |
 | Random forest on TF-IDF + SVD | 0.973 | 2.68 % | 0.767 | 0.714 |
 | Ensemble: soft vote (word LR, char LR, boosting on counts) | 0.981 | 1.69 % | 0.786 | 0.675 |
-| fastText with subwords (out of the course) | 0.958 | 4.32 % | 0.633 | 0.749 |
+| fastText with subwords (out of the course) | 0.957 | 4.32 % | 0.633 | 0.749 |
 
 No model dominates: the baseline stays best in-distribution, the SVM degrades least on the worst unseen
 source, and the tree ensembles and fastText detect more of the most recent phishing (Nazario). On the
 hold-out, every week-3 model is significantly worse than the baseline (exact McNemar, Holm-corrected
 p < 0.001; `significance_holdout.csv`); on Nazario the recall gains of boosting, random forest and fastText
 are well outside the 95 % Wilson intervals (`significance_loso.csv`). Week-3 SVM
-numbers were obtained with γ fixed at 1/k; `11` now also tunes γ (planned run, week 4). Sources:
+numbers were obtained with γ fixed at 1/k; `11` now also tunes γ, but that run was not done, so `run_all.sh`
+will give SVM numbers different from the reported ones (PROMPT_LOG F-2). Sources:
 `reports/tables/advanced_*.csv`, `ensemble_results.csv`, `fasttext_results.csv`.
 
 * The source corpus is predictable from the text with 98.7 % accuracy (95 % even after cleaning
@@ -71,7 +72,7 @@ numbers were obtained with γ fixed at 1/k; `11` now also tunes γ (planned run,
 ```bash
 python3.13 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 # put the six raw CSVs in data/raw/ (see data/README.md)
-PATH="$PWD/.venv/bin:$PATH" bash run_all.sh   # ~1 h 30 for weeks 1-2, plus several hours for week 3 (mostly 11)
+PATH="$PWD/.venv/bin:$PATH" bash run_all.sh   # 45 min to 1 h 30 for weeks 1-2 depending on the machine, several hours for week 3 (mostly 11), ~5 min for week 4
 cd reports/latex && tectonic week4_final_report.tex   # or latexmk -pdf week4_final_report.tex
 ```
 
@@ -91,9 +92,9 @@ cd reports/latex && tectonic week4_final_report.tex   # or latexmk -pdf week4_fi
 | `11_advanced_models.py {hgb,rf,svm_rbf}` | 3.2 advanced course algorithms | TF-IDF + TruncatedSVD, then boosting / random forest / RBF-SVM; nested selection in LOSO; `advanced_*.csv`, Fig. 9 |
 | `12_ensemble.py` | 3.5 ensemble learning | soft vote of three models with different inputs, each member also scored alone; `ensemble_results.csv` |
 | `13_fasttext.py` | 3.6–3.8 out-of-course model | fastText with subwords (Joulin et al. 2017; Bojanowski et al. 2017); `fasttext_results.csv` |
+| `14_significance.py` | 3.4 analysis | bootstrap CIs and exact McNemar tests (Holm) of every week-3 model vs the baseline on the hold-out, Wilson CIs in LOSO; `significance_*.csv` |
 | `15_operating_point.py` | week 4, spec objective 5 | threshold for a target FPR from out-of-fold training scores, hold-out + LOSO; `operating_point.csv`, per-e-mail LOSO scores |
 | `16_feature_selection.py` | week 4, spec objective 4 | χ² top-1000 and L1 (≤ 1,000 words) vs full vocabulary, hold-out + LOSO, selected words; `feature_selection*.csv` |
-| `14_significance.py` | 3.4 analysis | bootstrap CIs and exact McNemar tests (Holm) of every week-3 model vs the baseline on the hold-out, Wilson CIs in LOSO; `significance_*.csv` |
 
 ## Layout
 

@@ -21,6 +21,6 @@ corresponding module.
 | Member | Module owned | Module reviewed | PROMPT_LOG entries | AI_AUDIT entries |
 |---|---|---|---|---|
 | Imene Khelil | M1, M2, M3, M4 |  | I-1, I-2 | #1–#5, #9-#11 |
-| Florian | M4; week 3: advanced models (`scripts/11_advanced_models.py`), ensemble (`scripts/12_ensemble.py`), out-of-course model (`scripts/13_fasttext.py`); week 4: operating point (`scripts/15_operating_point.py`), feature selection (`scripts/16_feature_selection.py`), final report section 9 and slides | M1, M2, M3 | F-1, F-2, F-3, F-4, F-5 | #6, #7, #8 |
+| Florian | M4; week 3: advanced models (`scripts/11_advanced_models.py`), ensemble (`scripts/12_ensemble.py`), out-of-course model (`scripts/13_fasttext.py`); week 4: operating point (`scripts/15_operating_point.py`), feature selection (`scripts/16_feature_selection.py`), final report (`reports/latex/week4_final_report.tex`, drafted with Claude, see F-5) and slides | M1, M2, M3 | F-1, F-2, F-3, F-4, F-5 | #6, #7, #8 |
 | Ambroise | M3 | M1, M2, M4 | A-1, A-2 | #14–#16 |
 | Dylan | M2 | M1, M3, M4 | D-1, D-2, D-3, D-4 | #12, #13 |

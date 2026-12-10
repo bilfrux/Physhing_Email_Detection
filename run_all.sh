@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds every table and figure of the report from data/raw
-# (about 45 min for steps 01-09, plus several hours for the week-3 models, mostly 11).
+# (45 min to 1 h 30 for steps 01-09 depending on the machine, 05c alone ~22 min on an 8 GB laptop,
+# plus several hours for the week-3 models, mostly 11).
 # Run it inside the venv:  source .venv/bin/activate && bash run_all.sh
 set -euo pipefail
 cd "$(dirname "$0")"

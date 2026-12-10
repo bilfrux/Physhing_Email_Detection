@@ -116,7 +116,7 @@ A check of the protocol itself: on a corpus where near-duplicates are kept, lett
 
 %=====================================================================
 \section{Week 2: baseline and state of the art}\label{sec:baseline}
-\textbf{Model.} TF-IDF on unigrams (min\_df 3, max\_df 0.95, sublinear TF, 100k features) and an L2 logistic regression: the standard text baseline, interpretable through its coefficients, and the model family of our main reference \cite{bhuiyan2026}. A majority-class classifier serves as a sanity check.
+\textbf{Model.} TF-IDF on unigrams (the specification planned unigrams and bigrams; we kept unigrams, as in the reference results we compare with; min\_df 3, max\_df 0.95, sublinear TF, 100k features) and an L2 logistic regression: the standard text baseline, interpretable through its coefficients, and the model family of our main reference \cite{bhuiyan2026}. A majority-class classifier serves as a sanity check.
 
 \textbf{Calibration of the model.} Training F1 reaches 1.000 for $C\ge \valCtrainOne$, i.e.\ the model memorises, while validation F1 is flat from $C=10$. We keep the most regularised $C$ within one standard error of the best: $C=100$ (the argmax is $C=\valArgmaxC$). The curve is so flat that another machine picked $C=30$, for a validation F1 lower by 0.0002 (AI\_AUDIT \#8). The probabilities are well calibrated (Brier \baseBrier).
 
@@ -140,7 +140,7 @@ A check of the protocol itself: on a corpus where near-duplicates are kept, lett
 
 \textbf{What happened.} A first run did not converge (linear SVM with $C$ up to 1,000, AI\_AUDIT \#6). The second run was stopped after \nTrials{} trials, before saving its state; we recovered the parameters by replaying the seeded sampler on the log and recomputed the scores of the top three configurations, which all match (CV F1 0.9827). The winner is a ridge classifier on word and character n-grams.
 
-\textbf{Results.} In-distribution it equals the baseline (F1 \autoFone{} vs \baseFone, FPR \autoFPR\% vs \baseFPRtwo\%), but its F1 is lower on \autoFoneWorse{} of the 4 unseen mixed sources, with a worst case of 0.728 against 0.795 (Ling, \dFoneLing). Only its Nazario recall goes up (\autoNazRecall{} vs \baseNazRecall).
+\textbf{Results.} In-distribution it is close to the baseline (F1 \autoFone{} vs \baseFone, FPR \autoFPR\% vs \baseFPRtwo\%), although slightly worse by an exact McNemar test ($p=0.049$), and its F1 is lower on \autoFoneWorse{} of the 4 unseen mixed sources, with a worst case of 0.728 against 0.795 (Ling, \dFoneLing). Only its Nazario recall goes up (\autoNazRecall{} vs \baseNazRecall).
 
 \textbf{Limitation of v0.1, and what week 3 had to address.} (i) Word features do not transfer to unseen or paraphrased wording. (ii) The corpus is predictable by source, so a model can learn artefacts. (iii) Model selection rewarded the wrong objective: in-distribution CV is saturated (training F1 1.0, the top configurations tied), so the search picked a model that fits the old corpora better, artefacts included, and transfers worse. Secondary limits: a search on a subsample, a stopped search, fixed thresholds, and a selection that saw every source.
 
@@ -310,7 +310,7 @@ Reproducibility & Results depending on the machine; memory peak of 5.1\,GB & Pin
 
 \textbf{What we recommend for a real filter.} (1) Select models on unseen sources, not on a random split, which is saturated and led our AutoML search the wrong way. (2) Compare models at an equal false-positive rate: our week-3 conclusion that smoother models detect more recent phishing was mostly an effect of the threshold. (3) Re-calibrate the threshold on the target mailbox.
 
-\textbf{Limitations.} Spam and phishing share one label; Nazario is the only recent phishing corpus; most mail dates from 2000--2008; each model was run once. Not done for lack of time: tuning $\gamma$ of the SVM and the epochs of fastText, a weighted vote or stacking, saving the LOSO scores of the week-3 models so that all of them can be compared at a fixed FPR, and a tolerance for near-ties in the one-standard-error rule. A fresh set of recent, anonymised phishing e-mails and a fine-tuned transformer (which needs a GPU) are the natural next steps.
+\textbf{Limitations.} Spam and phishing share one label; Nazario is the only recent phishing corpus; most mail dates from 2000--2008; each model was run once. Three items of the specification were not delivered: the error analysis of misclassified e-mails and the live demonstration on real phishing e-mails planned for week 4; mutual information and the RFE wrapper for feature selection (only $\chi^2$ and the Lasso were run); and word bigrams in the baseline TF-IDF (unigrams only). Also not done for lack of time: tuning $\gamma$ of the SVM and the epochs of fastText, a weighted vote or stacking, saving the LOSO scores of the week-3 models so that all of them can be compared at a fixed FPR, and a tolerance for near-ties in the one-standard-error rule. A fresh set of recent, anonymised phishing e-mails and a fine-tuned transformer (which needs a GPU) are the natural next steps.
 
 %=====================================================================
 \section*{AI usage}
