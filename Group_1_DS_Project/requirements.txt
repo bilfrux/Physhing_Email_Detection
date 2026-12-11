@@ -1,0 +1,16 @@
+# Tested with Python 3.13
+# Install with:  python -m pip install -r requirements.txt
+# (use "python -m pip", not "pip": on some machines "pip" belongs to another Python)
+
+# Core pipeline (scripts/, src/phish/)
+scikit-learn==1.9.1
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+optuna==5.1.0
+datasketch==2.0.0
+pyarrow==26.0.1
+
+# Dataset download (importdataset.py)
+kagglehub==0.3.13

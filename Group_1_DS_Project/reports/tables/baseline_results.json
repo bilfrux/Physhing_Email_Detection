@@ -1,0 +1,151 @@
+{
+ "best_C": 100.0,
+ "vectorizer": {
+  "ngram_range": "(1, 1)",
+  "min_df": "3",
+  "max_df": "0.95",
+  "sublinear_tf": "True",
+  "max_features": "100000"
+ },
+ "results": {
+  "dummy_most_frequent": {
+   "n": 14278,
+   "pos_rate": 0.4751,
+   "recall": 0.0,
+   "precision": 0.0,
+   "f1": 0.0,
+   "balanced_acc": 0.5,
+   "accuracy": 0.5249,
+   "fpr": 0.0,
+   "precision_at_5pct": NaN
+  },
+  "baseline_tfidf_lr_holdout": {
+   "n": 14278,
+   "pos_rate": 0.4751,
+   "recall": 0.992,
+   "precision": 0.9907,
+   "f1": 0.9914,
+   "balanced_acc": 0.9918,
+   "accuracy": 0.9918,
+   "fpr": 0.0084,
+   "precision_at_5pct": 0.8613,
+   "roc_auc": 0.9994,
+   "pr_auc": 0.9994,
+   "brier": 0.0066
+  },
+  "baseline_tfidf_lr_train": {
+   "n": 57108,
+   "pos_rate": 0.475,
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "balanced_acc": 1.0,
+   "accuracy": 1.0,
+   "fpr": 0.0,
+   "precision_at_5pct": 1.0,
+   "roc_auc": 1.0,
+   "pr_auc": 1.0,
+   "brier": 0.0001
+  }
+ },
+ "loso": {
+  "CEAS_08": {
+   "n": 31781,
+   "pos_rate": 0.4927,
+   "recall": 0.9839,
+   "precision": 0.8889,
+   "f1": 0.934,
+   "balanced_acc": 0.9322,
+   "accuracy": 0.9315,
+   "fpr": 0.1194,
+   "precision_at_5pct": 0.3025,
+   "roc_auc": 0.9786,
+   "pr_auc": 0.9722,
+   "brier": 0.0554
+  },
+  "Enron": {
+   "n": 27719,
+   "pos_rate": 0.4586,
+   "recall": 0.9101,
+   "precision": 0.7628,
+   "f1": 0.83,
+   "balanced_acc": 0.8352,
+   "accuracy": 0.829,
+   "fpr": 0.2397,
+   "precision_at_5pct": 0.1665,
+   "roc_auc": 0.9216,
+   "pr_auc": 0.9137,
+   "brier": 0.1285
+  },
+  "Ling": {
+   "n": 2742,
+   "pos_rate": 0.1546,
+   "recall": 0.908,
+   "precision": 0.7476,
+   "f1": 0.82,
+   "balanced_acc": 0.926,
+   "accuracy": 0.9384,
+   "fpr": 0.0561,
+   "precision_at_5pct": 0.4601,
+   "roc_auc": 0.9755,
+   "pr_auc": 0.92,
+   "brier": 0.048
+  },
+  "Nazario": {
+   "n": 1435,
+   "pos_rate": 1.0,
+   "recall": 0.5804878048780487
+  },
+  "Nigerian_Fraud": {
+   "n": 2637,
+   "pos_rate": 1.0,
+   "recall": 0.9916571861964354
+  },
+  "SpamAssasin": {
+   "n": 5072,
+   "pos_rate": 0.2054,
+   "recall": 0.9731,
+   "precision": 0.6715,
+   "f1": 0.7947,
+   "balanced_acc": 0.925,
+   "accuracy": 0.8967,
+   "fpr": 0.1231,
+   "precision_at_5pct": 0.2939,
+   "roc_auc": 0.9862,
+   "pr_auc": 0.9582,
+   "brier": 0.0773
+  }
+ },
+ "inflation": {
+  "random split (near-duplicates may cross)": {
+   "n": 16300,
+   "pos_rate": 0.519,
+   "recall": 0.9935,
+   "precision": 0.9879,
+   "f1": 0.9907,
+   "balanced_acc": 0.9902,
+   "accuracy": 0.9903,
+   "fpr": 0.0131,
+   "precision_at_5pct": 0.7992,
+   "roc_auc": 0.9995,
+   "pr_auc": 0.9995,
+   "brier": 0.0073,
+   "clusters_crossing_split": 1290
+  },
+  "grouped split (clusters kept together)": {
+   "n": 16300,
+   "pos_rate": 0.519,
+   "recall": 0.9926,
+   "precision": 0.9892,
+   "f1": 0.9909,
+   "balanced_acc": 0.9904,
+   "accuracy": 0.9905,
+   "fpr": 0.0117,
+   "precision_at_5pct": 0.8166,
+   "roc_auc": 0.9994,
+   "pr_auc": 0.9994,
+   "brier": 0.0073,
+   "clusters_crossing_split": 0
+  }
+ }
+}

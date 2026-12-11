@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{Ours: TF-IDF + LR} & \multicolumn{2}{c}{Bhuiyan \& Bhuiyan 2026} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Evaluation & Prec. & Recall & F1 & FPR (\%) & Prec.\ @5\% & F1 & FPR (\%) \\
+\midrule
+Random hold-out (ours) & 0.991 & 0.992 & 0.991 & 0.8 & 0.861 & -- & -- \\
+\midrule
+LOSO: CEAS\_08 & 0.889 & 0.984 & 0.934 & 11.9 & 0.302 & 0.899 & 11.4 \\
+LOSO: Enron & 0.763 & 0.910 & 0.830 & 24.0 & 0.167 & 0.820 & 22.7 \\
+LOSO: Ling & 0.748 & 0.908 & 0.820 & 5.6 & 0.460 & 0.837 & 5.1 \\
+LOSO: Nazario & -- & 0.581 & -- & -- & -- & -- & -- \\
+LOSO: Nigerian\_Fraud & -- & 0.992 & -- & -- & -- & -- & -- \\
+LOSO: SpamAssasin & 0.671 & 0.973 & 0.795 & 12.3 & 0.294 & 0.843 & 12.7 \\
+\bottomrule
+\end{tabular}
