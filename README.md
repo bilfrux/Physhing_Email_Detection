@@ -11,7 +11,8 @@ and compared with the baseline (results below). Report: `reports/latex/week3_rep
 
 **Week 4 (final):** decision threshold for a 1 % false-positive budget (`15`), vocabulary reduced to
 1,000 words (`16`). Final report: `reports/latex/week4_final_report.pdf`; it
-retraces weeks 1-4 and is the one document to read first.
+retraces weeks 1-4 and is the one document to read first. Slides of the oral defence: `presentation/FINAL.pptx`;
+live demo: `python demo_predict.py` (see below).
 
 ## Key results (Week 2)
 
@@ -95,13 +96,15 @@ cd reports/latex && tectonic week4_final_report.tex   # or latexmk -pdf week4_fi
 | `14_significance.py` | 3.4 analysis | bootstrap CIs and exact McNemar tests (Holm) of every week-3 model vs the baseline on the hold-out, Wilson CIs in LOSO; `significance_*.csv` |
 | `15_operating_point.py` | week 4, spec objective 5 | threshold for a target FPR from out-of-fold training scores, hold-out + LOSO; `operating_point.csv`, per-e-mail LOSO scores |
 | `16_feature_selection.py` | week 4, spec objective 4 | χ² top-1000 and L1 (≤ 1,000 words) vs full vocabulary, hold-out + LOSO, selected words; `feature_selection*.csv` |
+| `demo_predict.py` (repository root) | oral defence demo | baseline on four prepared e-mails (the last one shows the source shortcut); `-i` to paste your own e-mail. Needs 01 and 02 |
 
 ## Layout
 
 ```
 src/phish/        config, data loading + dedup, text cleaning, splits, features, metrics, plot style
 scripts/          numbered pipeline (run in order)
-reports/          figures/, tables/ (CSV + logs), latex/ (report)
+reports/          figures/, tables/ (CSV + logs), latex/ (weekly reports and final report)
+presentation/     FINAL.pptx (slides of the oral defence)
 ai-governance/    PROMPT_LOG.md, AI_AUDIT.md, CONTRIBUTIONS.md
 data/             raw/ (not committed), processed/ (generated)
 ```
